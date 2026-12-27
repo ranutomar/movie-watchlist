@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createMovie, deleteMovie, fetchMovies, updateMovie } from './api/movies.js';
+import FilterBar from './components/FilterBar.jsx';
 import MovieForm from './components/MovieForm.jsx';
 import MovieList from './components/MovieList.jsx';
 
@@ -8,22 +9,40 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  async function loadMovies() {
+  const [search, setSearch] = useState('');
+  const [genre, setGenre] = useState('All');
+  const [watched, setWatched] = useState('all');
+  const [sort, setSort] = useState('newest');
+
+  const hasActiveFilters =
+    search.trim() !== '' || genre !== 'All' || watched !== 'all' || sort !== 'newest';
+
+  const loadMovies = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const data = await fetchMovies();
+      const data = await fetchMovies({ q: search, genre, watched, sort });
       setMovies(data);
     } catch (err) {
       setError(err.message || 'Failed to load movies.');
     } finally {
       setLoading(false);
     }
-  }
+  }, [search, genre, watched, sort]);
 
   useEffect(() => {
-    loadMovies();
-  }, []);
+    const timer = setTimeout(() => {
+      loadMovies();
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [loadMovies]);
+
+  function handleClearFilters() {
+    setSearch('');
+    setGenre('All');
+    setWatched('all');
+    setSort('newest');
+  }
 
   async function handleAddMovie(movieData) {
     setError('');
@@ -65,6 +84,19 @@ function App() {
 
       <main>
         <MovieForm onAdd={handleAddMovie} />
+
+        <FilterBar
+          search={search}
+          onSearchChange={setSearch}
+          genre={genre}
+          onGenreChange={setGenre}
+          watched={watched}
+          onWatchedChange={setWatched}
+          sort={sort}
+          onSortChange={setSort}
+          onClear={handleClearFilters}
+          hasActiveFilters={hasActiveFilters}
+        />
 
         {error && (
           <p className="error-banner" role="alert">
