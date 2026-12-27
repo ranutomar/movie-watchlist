@@ -16,4 +16,24 @@ router.get('/', async (req, res, next) => {
   }
 });
 
+/**
+ * POST /api/movies
+ * Creates a new movie in the watchlist.
+ */
+router.post('/', async (req, res, next) => {
+  try {
+    const { title, genre, year, watched, rating } = req.body;
+    const movie = await Movie.create({
+      title,
+      genre,
+      year,
+      watched,
+      rating,
+    });
+    res.status(201).json(movie);
+  } catch (error) {
+    next(error);
+  }
+});
+
 export default router;
