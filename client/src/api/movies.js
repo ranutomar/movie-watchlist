@@ -48,3 +48,12 @@ export function updateMovie(id, updates) {
     body: JSON.stringify(updates),
   });
 }
+
+/**
+ * Delete a movie from the watchlist.
+ */
+export function deleteMovie(id) {
+  return request(`/api/movies/${id}`, {
+    method: 'DELETE',
+  });
+}

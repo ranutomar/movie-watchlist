@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { createMovie, fetchMovies, updateMovie } from './api/movies.js';
+import { createMovie, deleteMovie, fetchMovies, updateMovie } from './api/movies.js';
 import MovieForm from './components/MovieForm.jsx';
 import MovieList from './components/MovieList.jsx';
 
@@ -46,6 +46,16 @@ function App() {
     }
   }
 
+  async function handleDeleteMovie(id) {
+    setError('');
+    try {
+      await deleteMovie(id);
+      setMovies((prev) => prev.filter((m) => m._id !== id));
+    } catch (err) {
+      setError(err.message || 'Failed to delete movie.');
+    }
+  }
+
   return (
     <div className="app-container">
       <header className="app-header">
@@ -65,7 +75,11 @@ function App() {
         {loading ? (
           <p>Loading movies...</p>
         ) : (
-          <MovieList movies={movies} onUpdate={handleUpdateMovie} />
+          <MovieList
+            movies={movies}
+            onUpdate={handleUpdateMovie}
+            onDelete={handleDeleteMovie}
+          />
         )}
       </main>
     </div>

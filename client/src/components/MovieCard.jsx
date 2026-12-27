@@ -4,8 +4,9 @@ import { GENRES } from './MovieForm.jsx';
 /**
  * Card component displaying a single movie's details and actions.
  */
-function MovieCard({ movie, onUpdate }) {
+function MovieCard({ movie, onUpdate, onDelete }) {
   const [isEditing, setIsEditing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [editTitle, setEditTitle] = useState(movie.title);
   const [editGenre, setEditGenre] = useState(movie.genre);
   const [editYear, setEditYear] = useState(String(movie.year));
@@ -133,6 +134,32 @@ function MovieCard({ movie, onUpdate }) {
         <button type="button" className="btn btn-secondary btn-sm" onClick={startEditing}>
           Edit
         </button>
+        {confirmDelete ? (
+          <div className="confirm-delete-group">
+            <button
+              type="button"
+              className="btn btn-danger btn-sm"
+              onClick={() => onDelete(movie._id)}
+            >
+              Confirm
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setConfirmDelete(false)}
+            >
+              Cancel
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-danger-outline btn-sm"
+            onClick={() => setConfirmDelete(true)}
+          >
+            Delete
+          </button>
+        )}
       </div>
     </article>
   );
