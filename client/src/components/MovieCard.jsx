@@ -6,6 +6,11 @@ function MovieCard({ movie, onUpdate }) {
     onUpdate(movie._id, { watched: !movie.watched });
   }
 
+  function handleRate(star) {
+    const nextRating = movie.rating === star ? null : star;
+    onUpdate(movie._id, { rating: nextRating });
+  }
+
   return (
     <article className={`movie-card ${movie.watched ? 'is-watched' : ''}`}>
       <div className="movie-card-header">
@@ -25,8 +30,21 @@ function MovieCard({ movie, onUpdate }) {
         <span className="year-tag">{movie.year}</span>
       </div>
 
-      <div className="movie-rating">
-        {movie.rating ? `Rating: ${movie.rating} / 5` : 'Not rated yet'}
+      <div className="movie-rating" role="group" aria-label={`Rate ${movie.title}`}>
+        {[1, 2, 3, 4, 5].map((star) => (
+          <button
+            key={star}
+            type="button"
+            className={`star-btn ${movie.rating >= star ? 'is-filled' : ''}`}
+            onClick={() => handleRate(star)}
+            title={movie.rating === star ? 'Clear rating' : `Rate ${star} out of 5`}
+          >
+            ★
+          </button>
+        ))}
+        <span className="rating-label">
+          {movie.rating ? `${movie.rating}/5` : 'Unrated'}
+        </span>
       </div>
     </article>
   );
