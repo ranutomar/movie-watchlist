@@ -3,6 +3,7 @@ import { createMovie, deleteMovie, fetchMovies, updateMovie } from './api/movies
 import FilterBar from './components/FilterBar.jsx';
 import MovieForm from './components/MovieForm.jsx';
 import MovieList from './components/MovieList.jsx';
+import StatsBar from './components/StatsBar.jsx';
 
 function App() {
   const [movies, setMovies] = useState([]);
@@ -83,6 +84,7 @@ function App() {
       </header>
 
       <main>
+        <StatsBar movies={movies} />
         <MovieForm onAdd={handleAddMovie} />
 
         <FilterBar
