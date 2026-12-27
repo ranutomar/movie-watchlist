@@ -1,0 +1,56 @@
+:root {
+  --bg: #f5f0ff;
+  --bg-accent-1: #ede4ff;
+  --bg-accent-2: #fce7f3;
+  --surface: rgba(255, 255, 255, 0.9);
+  --surface-soft: #faf7ff;
+  --border: #e3d7fb;
+  --text: #2b1e46;
+  --muted: #6d5b8c;
+  --accent: #8b5cf6;
+  --accent-hover: #7c3aed;
+  --accent-soft: #ede9fe;
+  --mint: #10b981;
+  --mint-soft: #d1fae5;
+  --gold: #f59e0b;
+  --rose: #e11d48;
+  --rose-soft: #ffe4e6;
+  --shadow-sm: 0 4px 14px rgba(109, 74, 179, 0.08);
+  --shadow-md: 0 10px 28px rgba(109, 74, 179, 0.13);
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Segoe UI', 'Nunito', 'Quicksand', system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 12% 10%, var(--bg-accent-1) 0%, transparent 45%),
+    radial-gradient(circle at 88% 18%, var(--bg-accent-2) 0%, transparent 40%),
+    var(--bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
