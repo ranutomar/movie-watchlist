@@ -69,3 +69,13 @@ The frontend runs at `http://localhost:5173`.
 | Variable | Description | Example |
 | --- | --- | --- |
 | `VITE_API_URL` | Base URL of the Express API (no trailing slash) | `http://localhost:5000` |
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/api/health` | Health check endpoint |
+| `GET` | `/api/movies` | List movies (supports `?q=`, `?genre=`, `?watched=`, `?sort=`) |
+| `POST` | `/api/movies` | Add a new movie (`title`, `genre`, `year`) |
+| `PATCH` | `/api/movies/:id` | Update movie fields (`title`, `genre`, `year`, `watched`, `rating`) |
+| `DELETE` | `/api/movies/:id` | Delete a movie by ID |
