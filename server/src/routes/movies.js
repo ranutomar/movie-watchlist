@@ -4,6 +4,13 @@ import Movie from '../models/Movie.js';
 
 const router = express.Router();
 
+const SORT_OPTIONS = {
+  newest: { createdAt: -1 },
+  rating: { rating: -1, createdAt: -1 },
+  title: { title: 1 },
+  year: { year: -1, createdAt: -1 },
+};
+
 /**
  * Validate :id route parameter before hitting database queries.
  */
@@ -38,7 +45,8 @@ router.get('/', async (req, res, next) => {
       filter.watched = false;
     }
 
-    const movies = await Movie.find(filter).sort({ createdAt: -1 });
+    const sortOption = SORT_OPTIONS[req.query.sort] || SORT_OPTIONS.newest;
+    const movies = await Movie.find(filter).sort(sortOption);
     res.json(movies);
   } catch (error) {
     next(error);
