@@ -38,3 +38,13 @@ export function createMovie(movieData) {
     body: JSON.stringify(movieData),
   });
 }
+
+/**
+ * Update fields on an existing movie.
+ */
+export function updateMovie(id, updates) {
+  return request(`/api/movies/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(updates),
+  });
+}

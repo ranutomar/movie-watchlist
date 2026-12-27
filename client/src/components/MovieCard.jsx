@@ -1,14 +1,23 @@
 /**
- * Card component displaying a single movie's details.
+ * Card component displaying a single movie's details and actions.
  */
-function MovieCard({ movie }) {
+function MovieCard({ movie, onUpdate }) {
+  function handleToggleWatched() {
+    onUpdate(movie._id, { watched: !movie.watched });
+  }
+
   return (
-    <article className="movie-card">
+    <article className={`movie-card ${movie.watched ? 'is-watched' : ''}`}>
       <div className="movie-card-header">
         <h3 className="movie-title">{movie.title}</h3>
-        <span className={`badge ${movie.watched ? 'badge-watched' : 'badge-unwatched'}`}>
-          {movie.watched ? 'Watched' : 'To Watch'}
-        </span>
+        <button
+          type="button"
+          className={`badge-btn ${movie.watched ? 'badge-watched' : 'badge-unwatched'}`}
+          onClick={handleToggleWatched}
+          title={movie.watched ? 'Mark as unwatched' : 'Mark as watched'}
+        >
+          {movie.watched ? '✓ Watched' : 'To Watch'}
+        </button>
       </div>
 
       <div className="movie-meta">

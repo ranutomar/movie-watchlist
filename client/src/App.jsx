@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { createMovie, fetchMovies } from './api/movies.js';
+import { createMovie, fetchMovies, updateMovie } from './api/movies.js';
 import MovieForm from './components/MovieForm.jsx';
 import MovieList from './components/MovieList.jsx';
 
@@ -36,6 +36,16 @@ function App() {
     }
   }
 
+  async function handleUpdateMovie(id, updates) {
+    setError('');
+    try {
+      const updated = await updateMovie(id, updates);
+      setMovies((prev) => prev.map((m) => (m._id === id ? updated : m)));
+    } catch (err) {
+      setError(err.message || 'Failed to update movie.');
+    }
+  }
+
   return (
     <div className="app-container">
       <header className="app-header">
@@ -52,7 +62,11 @@ function App() {
           </p>
         )}
 
-        {loading ? <p>Loading movies...</p> : <MovieList movies={movies} />}
+        {loading ? (
+          <p>Loading movies...</p>
+        ) : (
+          <MovieList movies={movies} onUpdate={handleUpdateMovie} />
+        )}
       </main>
     </div>
   );
