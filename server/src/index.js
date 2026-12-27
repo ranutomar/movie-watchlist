@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { connectDB } from './config/db.js';
 import movieRoutes from './routes/movies.js';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 dotenv.config();
 
@@ -38,6 +39,9 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/movies', movieRoutes);
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 async function startServer() {
   await connectDB();
