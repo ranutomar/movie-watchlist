@@ -1,7 +1,16 @@
+import { GENRES } from './MovieForm.jsx';
+
 /**
  * Toolbar for searching, filtering, and sorting the movie watchlist.
  */
-function FilterBar({ search, onSearchChange }) {
+function FilterBar({
+  search,
+  onSearchChange,
+  genre,
+  onGenreChange,
+  watched,
+  onWatchedChange,
+}) {
   return (
     <section className="filter-bar" aria-label="Search and filters">
       <div className="filter-search">
@@ -12,6 +21,31 @@ function FilterBar({ search, onSearchChange }) {
           onChange={(e) => onSearchChange(e.target.value)}
           aria-label="Search movies by title"
         />
+      </div>
+
+      <div className="filter-controls">
+        <select
+          value={genre}
+          onChange={(e) => onGenreChange(e.target.value)}
+          aria-label="Filter by genre"
+        >
+          <option value="All">All Genres</option>
+          {GENRES.map((g) => (
+            <option key={g} value={g}>
+              {g}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={watched}
+          onChange={(e) => onWatchedChange(e.target.value)}
+          aria-label="Filter by watched status"
+        >
+          <option value="all">All Status</option>
+          <option value="false">To Watch</option>
+          <option value="true">Watched</option>
+        </select>
       </div>
     </section>
   );
