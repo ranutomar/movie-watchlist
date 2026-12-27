@@ -1,11 +1,31 @@
 import MovieCard from './MovieCard.jsx';
 
 /**
- * Grid container rendering the list of movie cards.
+ * Grid container rendering the list of movie cards or a friendly empty state.
  */
-function MovieList({ movies, onUpdate, onDelete }) {
+function MovieList({ movies, onUpdate, onDelete, hasActiveFilters, onClearFilters }) {
   if (movies.length === 0) {
-    return <p className="empty-message">No movies in your watchlist yet.</p>;
+    return (
+      <div className="empty-state">
+        <p className="empty-icon" aria-hidden="true">
+          🎬
+        </p>
+        {hasActiveFilters ? (
+          <>
+            <h2>No matching movies</h2>
+            <p>Try adjusting your search or filters to see more of your watchlist.</p>
+            <button type="button" className="btn btn-secondary" onClick={onClearFilters}>
+              Clear Filters
+            </button>
+          </>
+        ) : (
+          <>
+            <h2>Your watchlist is empty</h2>
+            <p>Add your first movie above to start tracking and rating!</p>
+          </>
+        )}
+      </div>
+    );
   }
 
   return (

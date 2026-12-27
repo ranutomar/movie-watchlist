@@ -119,6 +119,8 @@ function App() {
             movies={movies}
             onUpdate={handleUpdateMovie}
             onDelete={handleDeleteMovie}
+            hasActiveFilters={hasActiveFilters}
+            onClearFilters={handleClearFilters}
           />
         )}
       </main>
