@@ -285,3 +285,125 @@ select {
     flex: 1 1 120px;
   }
 }
+
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 1.15rem;
+}
+
+.movie-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.2rem;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(8px);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.movie-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: #c4b5fd;
+}
+
+.movie-card.is-watched {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(237, 233, 254, 0.55));
+}
+
+.movie-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.movie-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0;
+  word-break: break-word;
+}
+
+.badge-btn {
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  padding: 0.28rem 0.72rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.badge-btn:hover {
+  transform: scale(1.04);
+}
+
+.badge-watched {
+  background: var(--mint-soft);
+  color: #065f46;
+  border-color: #a7f3d0;
+}
+
+.badge-unwatched {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  border-color: #ddd6fe;
+}
+
+.movie-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.genre-tag,
+.year-tag {
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.movie-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.star-btn {
+  background: none;
+  border: none;
+  padding: 0.1rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: #d8c8f7;
+  cursor: pointer;
+  transition: transform 0.12s ease, color 0.15s ease;
+}
+
+.star-btn:hover {
+  transform: scale(1.18);
+  color: var(--gold);
+}
+
+.star-btn.is-filled {
+  color: var(--gold);
+}
+
+.rating-label {
+  margin-left: 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
