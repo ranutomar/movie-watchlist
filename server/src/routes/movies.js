@@ -65,4 +65,20 @@ router.patch('/:id', async (req, res, next) => {
   }
 });
 
+/**
+ * DELETE /api/movies/:id
+ * Deletes a movie by its ID.
+ */
+router.delete('/:id', async (req, res, next) => {
+  try {
+    const movie = await Movie.findByIdAndDelete(req.params.id);
+    if (!movie) {
+      return res.status(404).json({ message: 'Movie not found' });
+    }
+    res.json({ message: 'Movie deleted', id: movie._id });
+  } catch (error) {
+    next(error);
+  }
+});
+
 export default router;
