@@ -16,11 +16,18 @@ router.param('id', (req, res, next, id) => {
 
 /**
  * GET /api/movies
- * Returns all movies sorted by newest first.
+ * Returns movies, supporting optional ?q= title search, sorted by newest first.
  */
 router.get('/', async (req, res, next) => {
   try {
-    const movies = await Movie.find().sort({ createdAt: -1 });
+    const filter = {};
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    if (q) {
+      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.title = { $regex: escaped, $options: 'i' };
+    }
+
+    const movies = await Movie.find(filter).sort({ createdAt: -1 });
     res.json(movies);
   } catch (error) {
     next(error);
