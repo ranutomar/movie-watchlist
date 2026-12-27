@@ -27,6 +27,17 @@ router.get('/', async (req, res, next) => {
       filter.title = { $regex: escaped, $options: 'i' };
     }
 
+    const genre = typeof req.query.genre === 'string' ? req.query.genre.trim() : '';
+    if (genre && genre !== 'All') {
+      filter.genre = genre;
+    }
+
+    if (req.query.watched === 'true') {
+      filter.watched = true;
+    } else if (req.query.watched === 'false') {
+      filter.watched = false;
+    }
+
     const movies = await Movie.find(filter).sort({ createdAt: -1 });
     res.json(movies);
   } catch (error) {
