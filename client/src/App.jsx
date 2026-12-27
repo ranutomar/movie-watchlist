@@ -101,13 +101,19 @@ function App() {
         />
 
         {error && (
-          <p className="error-banner" role="alert">
-            {error}
-          </p>
+          <div className="error-banner" role="alert">
+            <span>{error}</span>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={loadMovies}>
+              Retry
+            </button>
+          </div>
         )}
 
         {loading ? (
-          <p>Loading movies...</p>
+          <div className="loading-state" role="status" aria-live="polite">
+            <span className="spinner" aria-hidden="true" />
+            <span>Loading your watchlist...</span>
+          </div>
         ) : (
           <MovieList
             movies={movies}
