@@ -1,7 +1,16 @@
+import { useState } from 'react';
+import { GENRES } from './MovieForm.jsx';
+
 /**
  * Card component displaying a single movie's details and actions.
  */
 function MovieCard({ movie, onUpdate }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editTitle, setEditTitle] = useState(movie.title);
+  const [editGenre, setEditGenre] = useState(movie.genre);
+  const [editYear, setEditYear] = useState(String(movie.year));
+  const [saving, setSaving] = useState(false);
+
   function handleToggleWatched() {
     onUpdate(movie._id, { watched: !movie.watched });
   }
@@ -9,6 +18,79 @@ function MovieCard({ movie, onUpdate }) {
   function handleRate(star) {
     const nextRating = movie.rating === star ? null : star;
     onUpdate(movie._id, { rating: nextRating });
+  }
+
+  function startEditing() {
+    setEditTitle(movie.title);
+    setEditGenre(movie.genre);
+    setEditYear(String(movie.year));
+    setIsEditing(true);
+  }
+
+  async function handleSaveEdit(event) {
+    event.preventDefault();
+    if (!editTitle.trim() || !editYear) return;
+
+    setSaving(true);
+    try {
+      await onUpdate(movie._id, {
+        title: editTitle.trim(),
+        genre: editGenre,
+        year: Number(editYear),
+      });
+      setIsEditing(false);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (isEditing) {
+    return (
+      <article className="movie-card is-editing">
+        <form className="edit-form" onSubmit={handleSaveEdit}>
+          <input
+            type="text"
+            value={editTitle}
+            onChange={(e) => setEditTitle(e.target.value)}
+            placeholder="Movie title"
+            required
+          />
+          <div className="edit-row">
+            <select
+              value={editGenre}
+              onChange={(e) => setEditGenre(e.target.value)}
+            >
+              {GENRES.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
+            </select>
+            <input
+              type="number"
+              min="1888"
+              max={new Date().getFullYear() + 5}
+              value={editYear}
+              onChange={(e) => setEditYear(e.target.value)}
+              required
+            />
+          </div>
+          <div className="edit-actions">
+            <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
+              {saving ? 'Saving...' : 'Save'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setIsEditing(false)}
+              disabled={saving}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </article>
+    );
   }
 
   return (
@@ -45,6 +127,12 @@ function MovieCard({ movie, onUpdate }) {
         <span className="rating-label">
           {movie.rating ? `${movie.rating}/5` : 'Unrated'}
         </span>
+      </div>
+
+      <div className="movie-actions">
+        <button type="button" className="btn btn-secondary btn-sm" onClick={startEditing}>
+          Edit
+        </button>
       </div>
     </article>
   );
