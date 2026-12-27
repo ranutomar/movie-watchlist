@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MAX_YEAR, MIN_YEAR, validateMovieFields } from '../utils/validateMovie.js';
 
 export const GENRES = [
   'Action',
@@ -20,12 +21,18 @@ function MovieForm({ onAdd }) {
   const [title, setTitle] = useState('');
   const [genre, setGenre] = useState('Drama');
   const [year, setYear] = useState(String(new Date().getFullYear()));
+  const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (!title.trim() || !year) return;
+    const validationErrors = validateMovieFields({ title, genre, year });
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
 
+    setErrors({});
     setSubmitting(true);
     try {
       await onAdd({
@@ -41,7 +48,7 @@ function MovieForm({ onAdd }) {
   }
 
   return (
-    <form className="movie-form" onSubmit={handleSubmit}>
+    <form className="movie-form" onSubmit={handleSubmit} noValidate>
       <div className="form-group">
         <label htmlFor="movie-title">Title</label>
         <input
@@ -49,9 +56,13 @@ function MovieForm({ onAdd }) {
           type="text"
           placeholder="e.g. Inception"
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          required
+          onChange={(e) => {
+            setTitle(e.target.value);
+            if (errors.title) setErrors((prev) => ({ ...prev, title: '' }));
+          }}
+          aria-invalid={Boolean(errors.title)}
         />
+        {errors.title && <span className="field-error">{errors.title}</span>}
       </div>
 
       <div className="form-group">
@@ -74,12 +85,16 @@ function MovieForm({ onAdd }) {
         <input
           id="movie-year"
           type="number"
-          min="1888"
-          max={new Date().getFullYear() + 5}
+          min={MIN_YEAR}
+          max={MAX_YEAR}
           value={year}
-          onChange={(e) => setYear(e.target.value)}
-          required
+          onChange={(e) => {
+            setYear(e.target.value);
+            if (errors.year) setErrors((prev) => ({ ...prev, year: '' }));
+          }}
+          aria-invalid={Boolean(errors.year)}
         />
+        {errors.year && <span className="field-error">{errors.year}</span>}
       </div>
 
       <button type="submit" className="btn btn-primary" disabled={submitting}>
