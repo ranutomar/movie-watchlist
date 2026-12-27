@@ -21,3 +21,51 @@ A full-stack Movie Watchlist web application built with MongoDB Atlas, Express, 
 - **Backend (`server/`):** Node.js, Express, Mongoose, CORS, dotenv
 - **Database:** MongoDB Atlas
 - **Deployment:** Vercel (frontend) & Render (backend)
+
+## Local Setup
+
+### Prerequisites
+- Node.js (v18+ recommended) and npm
+- A free [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) cluster
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/ranutomar/movie-watchlist.git
+cd movie-watchlist
+```
+
+### 2. Backend setup (`server/`)
+```bash
+cd server
+npm install
+cp .env.example .env
+```
+Edit `server/.env` and set your `MONGO_URI`. Then start the API server:
+```bash
+npm run dev
+```
+The backend runs at `http://localhost:5000`.
+
+### 3. Frontend setup (`client/`)
+Open a new terminal:
+```bash
+cd client
+npm install
+cp .env.example .env
+npm run dev
+```
+The frontend runs at `http://localhost:5173`.
+
+## Environment Variables
+
+### `server/.env`
+| Variable | Description | Example |
+| --- | --- | --- |
+| `PORT` | Port for the Express server | `5000` |
+| `MONGO_URI` | MongoDB Atlas connection string | `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/movie-watchlist?retryWrites=true&w=majority` |
+| `CLIENT_URL` | Allowed frontend origin(s) for CORS | `http://localhost:5173` |
+
+### `client/.env`
+| Variable | Description | Example |
+| --- | --- | --- |
+| `VITE_API_URL` | Base URL of the Express API (no trailing slash) | `http://localhost:5000` |
