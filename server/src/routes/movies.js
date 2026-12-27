@@ -1,7 +1,18 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import Movie from '../models/Movie.js';
 
 const router = express.Router();
+
+/**
+ * Validate :id route parameter before hitting database queries.
+ */
+router.param('id', (req, res, next, id) => {
+  if (!mongoose.isValidObjectId(id)) {
+    return res.status(400).json({ message: 'Invalid movie ID' });
+  }
+  next();
+});
 
 /**
  * GET /api/movies
