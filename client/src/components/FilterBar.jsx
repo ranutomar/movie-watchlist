@@ -10,6 +10,10 @@ function FilterBar({
   onGenreChange,
   watched,
   onWatchedChange,
+  sort,
+  onSortChange,
+  onClear,
+  hasActiveFilters,
 }) {
   return (
     <section className="filter-bar" aria-label="Search and filters">
@@ -46,6 +50,27 @@ function FilterBar({
           <option value="false">To Watch</option>
           <option value="true">Watched</option>
         </select>
+
+        <select
+          value={sort}
+          onChange={(e) => onSortChange(e.target.value)}
+          aria-label="Sort movies"
+        >
+          <option value="newest">Newest Added</option>
+          <option value="rating">Highest Rated</option>
+          <option value="title">Title (A–Z)</option>
+          <option value="year">Release Year</option>
+        </select>
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={onClear}
+          >
+            Clear
+          </button>
+        )}
       </div>
     </section>
   );
