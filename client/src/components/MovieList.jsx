@@ -1,0 +1,20 @@
+import MovieCard from './MovieCard.jsx';
+
+/**
+ * Grid container rendering the list of movie cards.
+ */
+function MovieList({ movies }) {
+  if (movies.length === 0) {
+    return <p className="empty-message">No movies in your watchlist yet.</p>;
+  }
+
+  return (
+    <section className="movie-grid" aria-label="Movie watchlist">
+      {movies.map((movie) => (
+        <MovieCard key={movie._id} movie={movie} />
+      ))}
+    </section>
+  );
+}
+
+export default MovieList;
