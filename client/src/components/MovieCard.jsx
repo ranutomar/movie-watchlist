@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { GENRES } from './MovieForm.jsx';
+import { MAX_YEAR, MIN_YEAR, validateMovieFields } from '../utils/validateMovie.js';
 
 /**
  * Card component displaying a single movie's details and actions.
@@ -10,6 +11,7 @@ function MovieCard({ movie, onUpdate, onDelete }) {
   const [editTitle, setEditTitle] = useState(movie.title);
   const [editGenre, setEditGenre] = useState(movie.genre);
   const [editYear, setEditYear] = useState(String(movie.year));
+  const [editErrors, setEditErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
   function handleToggleWatched() {
@@ -25,13 +27,23 @@ function MovieCard({ movie, onUpdate, onDelete }) {
     setEditTitle(movie.title);
     setEditGenre(movie.genre);
     setEditYear(String(movie.year));
+    setEditErrors({});
     setIsEditing(true);
   }
 
   async function handleSaveEdit(event) {
     event.preventDefault();
-    if (!editTitle.trim() || !editYear) return;
+    const validationErrors = validateMovieFields({
+      title: editTitle,
+      genre: editGenre,
+      year: editYear,
+    });
+    if (Object.keys(validationErrors).length > 0) {
+      setEditErrors(validationErrors);
+      return;
+    }
 
+    setEditErrors({});
     setSaving(true);
     try {
       await onUpdate(movie._id, {
@@ -48,18 +60,24 @@ function MovieCard({ movie, onUpdate, onDelete }) {
   if (isEditing) {
     return (
       <article className="movie-card is-editing">
-        <form className="edit-form" onSubmit={handleSaveEdit}>
+        <form className="edit-form" onSubmit={handleSaveEdit} noValidate>
           <input
             type="text"
             value={editTitle}
-            onChange={(e) => setEditTitle(e.target.value)}
+            onChange={(e) => {
+              setEditTitle(e.target.value);
+              if (editErrors.title) setEditErrors((prev) => ({ ...prev, title: '' }));
+            }}
             placeholder="Movie title"
-            required
+            aria-label="Edit movie title"
+            aria-invalid={Boolean(editErrors.title)}
           />
+          {editErrors.title && <span className="field-error">{editErrors.title}</span>}
           <div className="edit-row">
             <select
               value={editGenre}
               onChange={(e) => setEditGenre(e.target.value)}
+              aria-label="Edit movie genre"
             >
               {GENRES.map((g) => (
                 <option key={g} value={g}>
@@ -69,13 +87,18 @@ function MovieCard({ movie, onUpdate, onDelete }) {
             </select>
             <input
               type="number"
-              min="1888"
-              max={new Date().getFullYear() + 5}
+              min={MIN_YEAR}
+              max={MAX_YEAR}
               value={editYear}
-              onChange={(e) => setEditYear(e.target.value)}
-              required
+              onChange={(e) => {
+                setEditYear(e.target.value);
+                if (editErrors.year) setEditErrors((prev) => ({ ...prev, year: '' }));
+              }}
+              aria-label="Edit movie year"
+              aria-invalid={Boolean(editErrors.year)}
             />
           </div>
+          {editErrors.year && <span className="field-error">{editErrors.year}</span>}
           <div className="edit-actions">
             <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
               {saving ? 'Saving...' : 'Save'}
