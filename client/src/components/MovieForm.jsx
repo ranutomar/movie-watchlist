@@ -61,8 +61,13 @@ function MovieForm({ onAdd }) {
             if (errors.title) setErrors((prev) => ({ ...prev, title: '' }));
           }}
           aria-invalid={Boolean(errors.title)}
+          aria-describedby={errors.title ? 'movie-title-error' : undefined}
         />
-        {errors.title && <span className="field-error">{errors.title}</span>}
+        {errors.title && (
+          <span id="movie-title-error" className="field-error" role="alert">
+            {errors.title}
+          </span>
+        )}
       </div>
 
       <div className="form-group">
@@ -93,8 +98,13 @@ function MovieForm({ onAdd }) {
             if (errors.year) setErrors((prev) => ({ ...prev, year: '' }));
           }}
           aria-invalid={Boolean(errors.year)}
+          aria-describedby={errors.year ? 'movie-year-error' : undefined}
         />
-        {errors.year && <span className="field-error">{errors.year}</span>}
+        {errors.year && (
+          <span id="movie-year-error" className="field-error" role="alert">
+            {errors.year}
+          </span>
+        )}
       </div>
 
       <button type="submit" className="btn btn-primary" disabled={submitting}>

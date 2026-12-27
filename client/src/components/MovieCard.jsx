@@ -125,6 +125,8 @@ function MovieCard({ movie, onUpdate, onDelete }) {
           type="button"
           className={`badge-btn ${movie.watched ? 'badge-watched' : 'badge-unwatched'}`}
           onClick={handleToggleWatched}
+          aria-pressed={movie.watched}
+          aria-label={`Mark ${movie.title} as ${movie.watched ? 'unwatched' : 'watched'}`}
           title={movie.watched ? 'Mark as unwatched' : 'Mark as watched'}
         >
           {movie.watched ? '✓ Watched' : 'To Watch'}
@@ -143,6 +145,8 @@ function MovieCard({ movie, onUpdate, onDelete }) {
             type="button"
             className={`star-btn ${movie.rating >= star ? 'is-filled' : ''}`}
             onClick={() => handleRate(star)}
+            aria-pressed={movie.rating === star}
+            aria-label={movie.rating === star ? `Clear rating for ${movie.title}` : `Rate ${movie.title} ${star} out of 5`}
             title={movie.rating === star ? 'Clear rating' : `Rate ${star} out of 5`}
           >
             ★
