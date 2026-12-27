@@ -173,3 +173,115 @@ select {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.movie-form {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 0.9fr auto;
+  gap: 0.9rem;
+  align-items: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(8px);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-group label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.movie-form input,
+.movie-form select,
+.filter-bar input,
+.filter-bar select,
+.edit-form input,
+.edit-form select {
+  width: 100%;
+  padding: 0.62rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.movie-form input:focus,
+.movie-form select:focus,
+.filter-bar input:focus,
+.filter-bar select:focus,
+.edit-form input:focus,
+.edit-form select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+}
+
+.movie-form .btn-primary {
+  margin-top: 1.55rem;
+}
+
+.field-error {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--rose);
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.filter-search {
+  flex: 1 1 220px;
+}
+
+.filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.filter-controls select {
+  width: auto;
+  min-width: 135px;
+}
+
+@media (max-width: 760px) {
+  .movie-form {
+    grid-template-columns: 1fr;
+  }
+
+  .movie-form .btn-primary {
+    margin-top: 0.25rem;
+    width: 100%;
+  }
+
+  .filter-controls {
+    width: 100%;
+  }
+
+  .filter-controls select {
+    flex: 1 1 120px;
+  }
+}
