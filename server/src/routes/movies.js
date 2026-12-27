@@ -36,4 +36,33 @@ router.post('/', async (req, res, next) => {
   }
 });
 
+/**
+ * PATCH /api/movies/:id
+ * Updates allowed fields on an existing movie.
+ */
+router.patch('/:id', async (req, res, next) => {
+  try {
+    const allowedFields = ['title', 'genre', 'year', 'watched', 'rating'];
+    const updates = {};
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        updates[field] = req.body[field];
+      }
+    }
+
+    const movie = await Movie.findByIdAndUpdate(req.params.id, updates, {
+      new: true,
+      runValidators: true,
+    });
+
+    if (!movie) {
+      return res.status(404).json({ message: 'Movie not found' });
+    }
+
+    res.json(movie);
+  } catch (error) {
+    next(error);
+  }
+});
+
 export default router;
