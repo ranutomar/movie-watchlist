@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createMovie, deleteMovie, fetchMovies, updateMovie } from './api/movies.js';
 import FilterBar from './components/FilterBar.jsx';
 import MovieForm from './components/MovieForm.jsx';
@@ -9,6 +9,14 @@ function App() {
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [toast, setToast] = useState('');
+  const toastTimerRef = useRef(null);
+
+  function showToast(message) {
+    setToast(message);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(''), 2800);
+  }
 
   const [search, setSearch] = useState('');
   const [genre, setGenre] = useState('All');
@@ -50,6 +58,7 @@ function App() {
     try {
       const created = await createMovie(movieData);
       setMovies((prev) => [created, ...prev]);
+      showToast(`Added "${created.title}" to your watchlist`);
     } catch (err) {
       setError(err.message || 'Failed to add movie.');
       throw err;
@@ -61,6 +70,7 @@ function App() {
     try {
       const updated = await updateMovie(id, updates);
       setMovies((prev) => prev.map((m) => (m._id === id ? updated : m)));
+      showToast(`Updated "${updated.title}"`);
     } catch (err) {
       setError(err.message || 'Failed to update movie.');
     }
@@ -71,6 +81,7 @@ function App() {
     try {
       await deleteMovie(id);
       setMovies((prev) => prev.filter((m) => m._id !== id));
+      showToast('Removed movie from watchlist');
     } catch (err) {
       setError(err.message || 'Failed to delete movie.');
     }
@@ -124,6 +135,12 @@ function App() {
           />
         )}
       </main>
+
+      {toast && (
+        <div className="toast" role="status" aria-live="polite">
+          {toast}
+        </div>
+      )}
     </div>
   );
 }
