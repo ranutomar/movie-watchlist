@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { connectDB } from './config/db.js';
+import movieRoutes from './routes/movies.js';
 
 dotenv.config();
 
@@ -17,6 +18,8 @@ app.use(express.json());
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Movie Watchlist API is running' });
 });
+
+app.use('/api/movies', movieRoutes);
 
 async function startServer() {
   await connectDB();
