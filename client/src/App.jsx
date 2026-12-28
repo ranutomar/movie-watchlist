@@ -4,14 +4,12 @@ import { clearStoredToken, getStoredToken, setStoredToken } from './api/client.j
 import { createMovie, deleteMovie, fetchMovies, fetchSurpriseMovie, updateMovie } from './api/movies.js';
 import AuthForm from './components/AuthForm.jsx';
 import FilterBar from './components/FilterBar.jsx';
+import HeroBanner from './components/HeroBanner.jsx';
 import MovieForm from './components/MovieForm.jsx';
 import MovieList from './components/MovieList.jsx';
 import StatsBar from './components/StatsBar.jsx';
 import SurpriseOverlay from './components/SurpriseOverlay.jsx';
 import duneBackdrop from './assets/dune-background.jpg';
-
-const EUPHORIA_BACKDROP_URL =
-  'https://image.tmdb.org/t/p/w1280/mez2Z3WqlPKNXpi7mWoiiE5guE9.jpg';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -219,51 +217,49 @@ function App() {
   }
 
   return (
-    <div className="app-container">
+    <div className="page-shell">
       {!user && !authChecking ? (
-        <div className="auth-page">
-          <header className="auth-hero">
-            <img
-              src={duneBackdrop}
-              alt="Dune: Part Three"
-              className="hero-backdrop-img"
-            />
-            <div className="hero-backdrop-fade" aria-hidden="true" />
-            <span className="backdrop-credit">Dune: Part Three (2026)</span>
-            <div className="auth-hero-copy">
-              <span className="auth-hero-kicker">Movie Watchlist</span>
-              <h1>Track what you&apos;ve watched. Save what&apos;s next.</h1>
-            </div>
-          </header>
+        <>
+          <HeroBanner
+            imageSrc={duneBackdrop}
+            imageAlt="Dune: Part Three"
+            imagePosition="center 36%"
+            caption="Dune: Part Three (2026)"
+            headlineLines={[
+              "Track what you've watched.",
+              "Save what's next.",
+              "Pick tonight's movie.",
+            ]}
+            navActions={
+              <>
+                <a href="#auth-section" className="hero-nav-link">
+                  Sign in
+                </a>
+                <a href="#auth-section" className="hero-nav-link hero-nav-link-accent">
+                  Create account
+                </a>
+              </>
+            }
+          />
 
-          <main className="auth-main">
+          <main id="auth-section" className="app-container auth-main">
             <AuthForm onSuccess={handleAuthSuccess} />
           </main>
-        </div>
+        </>
       ) : (
         <>
-          <header className={`app-header ${user ? 'app-header-banner' : ''}`}>
-            {user && (
-              <>
-                <img
-                  src={EUPHORIA_BACKDROP_URL}
-                  alt="Euphoria Season 1"
-                  className="hero-backdrop-img"
-                />
-                <div className="hero-backdrop-fade" aria-hidden="true" />
-                <span className="backdrop-credit">Euphoria · Season 1 (2019)</span>
-              </>
-            )}
-
-            <div className="header-inner">
-              <div className="header-brand">
-                <h1>Movie Watchlist</h1>
-              </div>
-              {user && (
-                <div className="header-actions">
+          {user && (
+            <HeroBanner
+              imageSrc="/euphoria-s1.jpg"
+              imageAlt="Euphoria Season 1"
+              imagePosition="center 18%"
+              caption="Euphoria · Season 1 (2019)"
+              headlineLines={['Your Watchlist']}
+              navActions={
+                <>
                   <button
                     type="button"
-                    className="btn btn-gradient btn-pill"
+                    className="btn btn-gradient btn-pill btn-sm"
                     onClick={handleSurpriseMe}
                     disabled={surpriseLoading}
                   >
@@ -271,18 +267,18 @@ function App() {
                   </button>
                   <button
                     type="button"
-                    className="btn btn-ghost btn-pill btn-sm"
+                    className="hero-nav-link"
                     onClick={handleLogout}
                     title={`Signed in as ${user.name || user.email}`}
                   >
                     Log out
                   </button>
-                </div>
-              )}
-            </div>
-          </header>
+                </>
+              }
+            />
+          )}
 
-          <main>
+          <main className="app-container">
             {authChecking ? (
               <div className="loading-state" role="status" aria-live="polite">
                 <span className="spinner" aria-hidden="true" />

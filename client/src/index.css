@@ -1,19 +1,19 @@
 :root {
-  --bg: #160822;
-  --input-bg: #1d0c33;
-  --panel-bg: rgba(255, 255, 255, 0.06);
-  --panel-border: rgba(216, 168, 255, 0.34);
-  --input-border: rgba(168, 85, 247, 0.38);
-  --text: #f8f7ff;
-  --muted: rgba(216, 168, 255, 0.78);
+  --bg: #14181c;
+  --input-bg: #1c2228;
+  --panel-bg: rgba(255, 255, 255, 0.045);
+  --panel-border: rgba(255, 255, 255, 0.12);
+  --input-border: rgba(255, 255, 255, 0.16);
+  --text: #f5f7fa;
+  --muted: #9ab;
   --lime: #b5e61d;
   --light-blue: #9db4ff;
   --lilac: #d8a8ff;
   --purple-btn: #7b2cbf;
   --blue-btn: #1d4ed8;
   --rose: #fb7185;
-  --radius-panel: 20px;
-  --radius-input: 12px;
+  --radius-panel: 16px;
+  --radius-input: 10px;
   --radius-pill: 999px;
   --font-serif: 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -35,31 +35,9 @@ body {
   font-family: var(--font-sans);
   color: var(--text);
   background-color: var(--bg);
-  background-image:
-    radial-gradient(circle at 12% 8%, rgba(91, 30, 140, 0.78) 0%, transparent 46%),
-    radial-gradient(circle at 90% 14%, rgba(23, 58, 138, 0.74) 0%, transparent 48%),
-    radial-gradient(circle at 46% 96%, rgba(92, 102, 18, 0.26) 0%, transparent 48%);
-  background-attachment: fixed;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  position: relative;
   overflow-x: hidden;
-}
-
-/* Faint scattered star-like dots */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background-image:
-    radial-gradient(1.3px 1.3px at 18px 26px, rgba(255, 255, 255, 0.62) 50%, transparent 100%),
-    radial-gradient(1.1px 1.1px at 84px 62px, rgba(216, 168, 255, 0.52) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 132px 118px, rgba(255, 255, 255, 0.48) 50%, transparent 100%),
-    radial-gradient(1.1px 1.1px at 42px 148px, rgba(157, 180, 255, 0.48) 50%, transparent 100%),
-    radial-gradient(1px 1px at 176px 38px, rgba(255, 255, 255, 0.42) 50%, transparent 100%);
-  background-size: 190px 180px;
 }
 
 h1,
@@ -82,155 +60,161 @@ textarea {
   outline-offset: 2px;
 }
 
-.app-container {
-  position: relative;
-  z-index: 1;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 40px;
-}
-
-/* Header & Cinematic Backdrops */
-.app-header {
-  position: relative;
-  margin-bottom: 24px;
-}
-
-.app-header-banner {
-  min-height: 220px;
-  border-radius: var(--radius-panel);
-  overflow: hidden;
+.page-shell {
+  min-height: 100vh;
   display: flex;
-  align-items: flex-end;
-  padding: 28px 32px;
-  border: 1px solid rgba(216, 168, 255, 0.22);
+  flex-direction: column;
 }
 
-.header-inner {
+.app-container {
   position: relative;
   z-index: 2;
   width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 40px 40px;
 }
 
-.hero-backdrop-img {
+/* Shared Full-Bleed Letterboxd-Style Hero */
+.hero-banner {
+  position: relative;
+  width: 100%;
+  height: 80vh;
+  min-height: 460px;
+  max-height: 760px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hero-banner-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 26%;
   z-index: 0;
   pointer-events: none;
 }
 
-.hero-backdrop-fade {
+.hero-banner-fade {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(to bottom, rgba(22, 8, 34, 0.35) 0%, rgba(22, 8, 34, 0.15) 35%, rgba(22, 8, 34, 0.96) 100%),
-    linear-gradient(to right, rgba(22, 8, 34, 0.86) 0%, transparent 22%, transparent 78%, rgba(22, 8, 34, 0.86) 100%);
+    linear-gradient(
+      to bottom,
+      rgba(20, 24, 28, 0.72) 0%,
+      rgba(20, 24, 28, 0.12) 28%,
+      rgba(20, 24, 28, 0.18) 55%,
+      rgba(20, 24, 28, 0.88) 84%,
+      #14181c 100%
+    ),
+    linear-gradient(
+      to right,
+      #14181c 0%,
+      rgba(20, 24, 28, 0.45) 10%,
+      transparent 24%,
+      transparent 76%,
+      rgba(20, 24, 28, 0.45) 90%,
+      #14181c 100%
+    );
 }
 
-.backdrop-credit {
+.hero-navbar {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 22px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hero-brand {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.65rem;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+}
+
+.hero-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.hero-nav-link {
+  border: none;
+  background: transparent;
+  padding: 0.35rem 0.25rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: rgba(245, 247, 250, 0.86);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.hero-nav-link:hover {
+  color: #ffffff;
+}
+
+.hero-nav-link-accent {
+  color: var(--lime);
+}
+
+.hero-vertical-caption {
   position: absolute;
-  top: 12px;
-  right: 16px;
-  z-index: 2;
+  right: 18px;
+  bottom: 84px;
+  z-index: 3;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
   font-size: 0.72rem;
   font-weight: 500;
-  letter-spacing: 0.03em;
-  color: rgba(248, 247, 255, 0.68);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+  letter-spacing: 0.06em;
+  color: rgba(245, 247, 250, 0.5);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
 }
 
-/* Auth Page (Dune Backdrop) */
-.auth-page {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.auth-hero {
+.hero-headline-wrap {
   position: relative;
+  z-index: 3;
   width: 100%;
-  min-height: 360px;
-  border-radius: var(--radius-panel);
-  overflow: hidden;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 36px 24px 32px;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 24px 34px;
   text-align: center;
 }
 
-.auth-hero .hero-backdrop-img {
-  object-position: center 38%;
-}
-
-.auth-hero .hero-backdrop-fade {
-  background:
-    linear-gradient(to bottom, rgba(22, 8, 34, 0.45) 0%, rgba(22, 8, 34, 0.12) 38%, #160822 100%),
-    linear-gradient(to right, #160822 0%, transparent 20%, transparent 80%, #160822 100%);
-}
-
-.auth-hero-copy {
-  position: relative;
-  z-index: 2;
-  max-width: 680px;
-}
-
-.auth-hero-kicker {
-  display: inline-block;
-  margin-bottom: 8px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--lilac);
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-}
-
-.auth-hero-copy h1 {
-  margin-bottom: 0;
+.hero-headline {
+  margin: 0;
   font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 600;
-  font-size: clamp(2.1rem, 4.4vw, 3.15rem);
-  line-height: 1.1;
+  font-weight: 700;
+  font-size: clamp(2.25rem, 4.8vw, 3.65rem);
+  line-height: 1.12;
   color: #ffffff;
-  text-shadow: 0 4px 24px rgba(10, 4, 20, 0.92);
+  text-shadow: 0 4px 26px rgba(0, 0, 0, 0.85);
+}
+
+.hero-headline-line {
+  display: block;
 }
 
 .auth-main {
-  width: 100%;
-  margin-top: -12px;
-  position: relative;
-  z-index: 3;
-}
-
-.app-header h1 {
-  margin-bottom: 0;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 600;
-  font-size: clamp(2.35rem, 4.5vw, 3.25rem);
-  line-height: 1.08;
-  letter-spacing: -0.01em;
-  color: #ffffff;
-  text-shadow: 0 0 28px rgba(216, 168, 255, 0.45);
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
+  padding-top: 8px;
 }
 
 /* Shared Glass Panel */
@@ -399,8 +383,8 @@ textarea {
 .filter-search input {
   border-radius: var(--radius-pill);
   padding: 0.78rem 1.25rem;
-  background: rgba(29, 12, 51, 0.85);
-  border: 1px solid rgba(192, 132, 252, 0.3);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
 }
 
 .filter-controls {
@@ -416,8 +400,8 @@ textarea {
   padding: 0.45rem 0.9rem;
   font-size: 0.84rem;
   border-radius: var(--radius-pill);
-  background: rgba(29, 12, 51, 0.78);
-  border: 1px solid rgba(192, 132, 252, 0.26);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
   cursor: pointer;
 }
 
@@ -1025,17 +1009,30 @@ textarea {
 
 @media (max-width: 560px) {
   .app-container {
-    padding: 20px;
+    padding: 8px 20px 28px;
   }
 
-  .app-header-banner {
-    min-height: 180px;
-    padding: 20px;
+  .hero-banner {
+    height: 68vh;
+    min-height: 360px;
   }
 
-  .auth-hero {
-    min-height: 260px;
-    padding: 24px 16px;
+  .hero-navbar {
+    padding: 16px 20px;
+  }
+
+  .hero-brand {
+    font-size: 1.35rem;
+  }
+
+  .hero-nav-actions {
+    gap: 0.75rem;
+  }
+
+  .hero-vertical-caption {
+    right: 8px;
+    bottom: 64px;
+    font-size: 0.65rem;
   }
 
   .movie-grid {
