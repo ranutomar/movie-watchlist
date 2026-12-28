@@ -13,7 +13,7 @@ A full-stack Movie Watchlist web application built with MongoDB Atlas, Express, 
 - **View & Stats:** View all movies in a responsive card grid with poster images (and fallback art) plus summary stats (total, watched, to watch, average rating).
 - **Edit & Delete:** Edit movie details inline and delete movies with a two-step confirmation prompt.
 - **Watched & Rating:** Toggle watched status and rate movies interactively from 1 to 5 stars.
-- **Search, Filter & Sort:** Search by title, filter by genre or watched status, and sort by newest, highest rated, title, or release year.
+- **Search, Filter & Sort:** Search by title, filter by genre or watched status, sort by newest/rating/title/year, or click **Surprise me** to pick a random unwatched movie.
 
 ## Tech Stack
 
@@ -80,6 +80,7 @@ The frontend runs at `http://localhost:5173`.
 | `POST` | `/api/auth/login` | Log in an existing user and return JWT |
 | `GET` | `/api/auth/me` | Get current authenticated user |
 | `GET` | `/api/movies` | List user's movies (supports `?q=`, `?genre=`, `?watched=`, `?sort=`) |
+| `GET` | `/api/movies/surprise` | Pick a random unwatched movie for the current user |
 | `POST` | `/api/movies` | Add a new movie (`title`, `genre`, `year`, `posterUrl`) |
 | `PATCH` | `/api/movies/:id` | Update user's movie fields (`title`, `genre`, `year`, `watched`, `rating`, `posterUrl`) |
 | `DELETE` | `/api/movies/:id` | Delete user's movie by ID |

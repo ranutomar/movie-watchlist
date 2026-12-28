@@ -14,6 +14,8 @@ function FilterBar({
   onSortChange,
   onClear,
   hasActiveFilters,
+  onSurprise,
+  surpriseLoading,
 }) {
   return (
     <section className="filter-bar" aria-label="Search and filters">
@@ -71,6 +73,15 @@ function FilterBar({
             Clear
           </button>
         )}
+
+        <button
+          type="button"
+          className="btn btn-surprise btn-sm"
+          onClick={onSurprise}
+          disabled={surpriseLoading}
+        >
+          {surpriseLoading ? 'Picking...' : '✨ Surprise me'}
+        </button>
       </div>
     </section>
   );

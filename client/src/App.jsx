@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchCurrentUser } from './api/auth.js';
 import { clearStoredToken, getStoredToken, setStoredToken } from './api/client.js';
-import { createMovie, deleteMovie, fetchMovies, updateMovie } from './api/movies.js';
+import { createMovie, deleteMovie, fetchMovies, fetchSurpriseMovie, updateMovie } from './api/movies.js';
 import AuthForm from './components/AuthForm.jsx';
 import FilterBar from './components/FilterBar.jsx';
 import MovieForm from './components/MovieForm.jsx';
@@ -16,6 +16,8 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
+  const [surpriseMovie, setSurpriseMovie] = useState(null);
+  const [surpriseLoading, setSurpriseLoading] = useState(false);
   const toastTimerRef = useRef(null);
 
   const [search, setSearch] = useState('');
@@ -89,6 +91,23 @@ function App() {
     setUser(loggedInUser);
     setError('');
     showToast(`Welcome, ${loggedInUser.name}!`);
+  }
+
+  async function handleSurpriseMe() {
+    setSurpriseLoading(true);
+    try {
+      const picked = await fetchSurpriseMovie();
+      setSurpriseMovie(picked);
+    } catch (err) {
+      if (err.status === 401) {
+        handleLogout();
+        return;
+      }
+      setSurpriseMovie(null);
+      showToast(err.message || 'No unwatched movies available!');
+    } finally {
+      setSurpriseLoading(false);
+    }
   }
 
   function handleClearFilters() {
@@ -183,7 +202,38 @@ function App() {
               onSortChange={setSort}
               onClear={handleClearFilters}
               hasActiveFilters={hasActiveFilters}
+              onSurprise={handleSurpriseMe}
+              surpriseLoading={surpriseLoading}
             />
+
+            {surpriseMovie && (
+              <section className="surprise-spotlight" aria-label="Random unwatched movie pick">
+                <div className="surprise-content">
+                  <span className="surprise-kicker">✨ Tonight&apos;s Pick</span>
+                  <h2>{surpriseMovie.title}</h2>
+                  <p>
+                    {surpriseMovie.genre} · {surpriseMovie.year}
+                  </p>
+                </div>
+                <div className="surprise-actions">
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={handleSurpriseMe}
+                    disabled={surpriseLoading}
+                  >
+                    Pick Another
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setSurpriseMovie(null)}
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </section>
+            )}
 
             {error && (
               <div className="error-banner" role="alert">

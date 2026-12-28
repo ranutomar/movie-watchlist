@@ -42,3 +42,10 @@ export function deleteMovie(id) {
     method: 'DELETE',
   });
 }
+
+/**
+ * Fetch a random unwatched movie for the "Surprise me" feature.
+ */
+export function fetchSurpriseMovie() {
+  return request('/api/movies/surprise');
+}

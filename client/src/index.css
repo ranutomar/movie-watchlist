@@ -660,3 +660,54 @@ select:focus-visible {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+.btn-surprise {
+  background: linear-gradient(135deg, #c084fc, #f472b6);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(192, 132, 252, 0.3);
+}
+
+.btn-surprise:hover:not(:disabled) {
+  background: linear-gradient(135deg, #a855f7, #ec4899);
+}
+
+.surprise-spotlight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.35rem;
+  margin-bottom: 1.5rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(237, 233, 254, 0.95), rgba(252, 231, 243, 0.92));
+  border: 1px solid #d8b4fe;
+  box-shadow: var(--shadow-md);
+}
+
+.surprise-kicker {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-hover);
+  margin-bottom: 0.2rem;
+}
+
+.surprise-content h2 {
+  margin-bottom: 0.15rem;
+  font-size: 1.35rem;
+  color: var(--text);
+}
+
+.surprise-content p {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.surprise-actions {
+  display: flex;
+  gap: 0.5rem;
+}

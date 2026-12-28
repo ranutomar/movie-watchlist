@@ -57,6 +57,25 @@ router.get('/', async (req, res, next) => {
 });
 
 /**
+ * GET /api/movies/surprise
+ * Picks a random unwatched movie belonging to the authenticated user.
+ */
+router.get('/surprise', async (req, res, next) => {
+  try {
+    const filter = { user: req.userId, watched: false };
+    const count = await Movie.countDocuments(filter);
+    if (count === 0) {
+      return res.status(404).json({ message: 'No unwatched movies available to pick from!' });
+    }
+    const randomIndex = Math.floor(Math.random() * count);
+    const movie = await Movie.findOne(filter).skip(randomIndex);
+    res.json(movie);
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
  * POST /api/movies
  * Creates a new movie in the watchlist.
  */
