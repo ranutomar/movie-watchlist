@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { connectDB } from './config/db.js';
+import authRoutes from './routes/auth.js';
 import movieRoutes from './routes/movies.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
@@ -38,6 +39,7 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Movie Watchlist API is running' });
 });
 
+app.use('/api/auth', authRoutes);
 app.use('/api/movies', movieRoutes);
 
 app.use(notFoundHandler);

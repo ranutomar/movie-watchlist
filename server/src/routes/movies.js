@@ -1,8 +1,11 @@
 import express from 'express';
 import mongoose from 'mongoose';
 import Movie from '../models/Movie.js';
+import { requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
+
+router.use(requireAuth);
 
 const SORT_OPTIONS = {
   newest: { createdAt: -1 },
@@ -27,7 +30,7 @@ router.param('id', (req, res, next, id) => {
  */
 router.get('/', async (req, res, next) => {
   try {
-    const filter = {};
+    const filter = { user: req.userId };
     const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
     if (q) {
       const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -61,6 +64,7 @@ router.post('/', async (req, res, next) => {
   try {
     const { title, genre, year, watched, rating } = req.body;
     const movie = await Movie.create({
+      user: req.userId,
       title,
       genre,
       year,
@@ -87,10 +91,14 @@ router.patch('/:id', async (req, res, next) => {
       }
     }
 
-    const movie = await Movie.findByIdAndUpdate(req.params.id, updates, {
-      new: true,
-      runValidators: true,
-    });
+    const movie = await Movie.findOneAndUpdate(
+      { _id: req.params.id, user: req.userId },
+      updates,
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
 
     if (!movie) {
       return res.status(404).json({ message: 'Movie not found' });
@@ -108,7 +116,10 @@ router.patch('/:id', async (req, res, next) => {
  */
 router.delete('/:id', async (req, res, next) => {
   try {
-    const movie = await Movie.findByIdAndDelete(req.params.id);
+    const movie = await Movie.findOneAndDelete({
+      _id: req.params.id,
+      user: req.userId,
+    });
     if (!movie) {
       return res.status(404).json({ message: 'Movie not found' });
     }

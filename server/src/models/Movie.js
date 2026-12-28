@@ -4,6 +4,12 @@ const MAX_YEAR = new Date().getFullYear() + 5;
 
 const movieSchema = new mongoose.Schema(
   {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
     title: {
       type: String,
       required: [true, 'Title is required'],
