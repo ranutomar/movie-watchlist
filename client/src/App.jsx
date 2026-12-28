@@ -289,6 +289,10 @@ function App() {
           {toast}
         </div>
       )}
+
+      <footer className="app-footer">
+        <p>Posters from TMDB</p>
+      </footer>
     </div>
   );
 }

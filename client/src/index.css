@@ -748,6 +748,17 @@ textarea {
   margin-bottom: 0;
 }
 
+.app-footer {
+  margin-top: 28px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: rgba(216, 168, 255, 0.56);
+}
+
+.app-footer p {
+  margin: 0;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 900px) {
   .stats-bar {
