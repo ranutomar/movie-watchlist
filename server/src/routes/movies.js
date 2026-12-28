@@ -62,7 +62,7 @@ router.get('/', async (req, res, next) => {
  */
 router.post('/', async (req, res, next) => {
   try {
-    const { title, genre, year, watched, rating } = req.body;
+    const { title, genre, year, watched, rating, posterUrl } = req.body;
     const movie = await Movie.create({
       user: req.userId,
       title,
@@ -70,6 +70,7 @@ router.post('/', async (req, res, next) => {
       year,
       watched,
       rating,
+      posterUrl,
     });
     res.status(201).json(movie);
   } catch (error) {
@@ -83,7 +84,7 @@ router.post('/', async (req, res, next) => {
  */
 router.patch('/:id', async (req, res, next) => {
   try {
-    const allowedFields = ['title', 'genre', 'year', 'watched', 'rating'];
+    const allowedFields = ['title', 'genre', 'year', 'watched', 'rating', 'posterUrl'];
     const updates = {};
     for (const field of allowedFields) {
       if (req.body[field] !== undefined) {

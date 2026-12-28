@@ -47,6 +47,19 @@ const movieSchema = new mongoose.Schema(
         message: 'Rating must be an integer between 1 and 5, or null',
       },
     },
+    posterUrl: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: [500, 'Poster URL cannot exceed 500 characters'],
+      validate: {
+        validator(value) {
+          if (!value) return true;
+          return /^https?:\/\/.+/i.test(value);
+        },
+        message: 'Poster URL must start with http:// or https://',
+      },
+    },
   },
   {
     timestamps: true,
