@@ -1,18 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { GENRES } from './MovieForm.jsx';
 import { MAX_YEAR, MIN_YEAR, validateMovieFields } from '../utils/validateMovie.js';
 
 /**
- * Card component displaying a single movie's details and actions.
+ * Card component displaying a single movie's poster, details, and actions.
  */
 function MovieCard({ movie, onUpdate, onDelete }) {
   const [isEditing, setIsEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [imgError, setImgError] = useState(false);
+
   const [editTitle, setEditTitle] = useState(movie.title);
   const [editGenre, setEditGenre] = useState(movie.genre);
   const [editYear, setEditYear] = useState(String(movie.year));
+  const [editPosterUrl, setEditPosterUrl] = useState(movie.posterUrl || '');
   const [editErrors, setEditErrors] = useState({});
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [movie.posterUrl]);
 
   function handleToggleWatched() {
     onUpdate(movie._id, { watched: !movie.watched });
@@ -27,6 +34,7 @@ function MovieCard({ movie, onUpdate, onDelete }) {
     setEditTitle(movie.title);
     setEditGenre(movie.genre);
     setEditYear(String(movie.year));
+    setEditPosterUrl(movie.posterUrl || '');
     setEditErrors({});
     setIsEditing(true);
   }
@@ -37,6 +45,7 @@ function MovieCard({ movie, onUpdate, onDelete }) {
       title: editTitle,
       genre: editGenre,
       year: editYear,
+      posterUrl: editPosterUrl,
     });
     if (Object.keys(validationErrors).length > 0) {
       setEditErrors(validationErrors);
@@ -50,6 +59,7 @@ function MovieCard({ movie, onUpdate, onDelete }) {
         title: editTitle.trim(),
         genre: editGenre,
         year: Number(editYear),
+        posterUrl: editPosterUrl.trim(),
       });
       setIsEditing(false);
     } finally {
@@ -99,6 +109,18 @@ function MovieCard({ movie, onUpdate, onDelete }) {
             />
           </div>
           {editErrors.year && <span className="field-error">{editErrors.year}</span>}
+          <input
+            type="url"
+            value={editPosterUrl}
+            onChange={(e) => {
+              setEditPosterUrl(e.target.value);
+              if (editErrors.posterUrl) setEditErrors((prev) => ({ ...prev, posterUrl: '' }));
+            }}
+            placeholder="Poster URL (optional)"
+            aria-label="Edit poster URL"
+            aria-invalid={Boolean(editErrors.posterUrl)}
+          />
+          {editErrors.posterUrl && <span className="field-error">{editErrors.posterUrl}</span>}
           <div className="edit-actions">
             <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
               {saving ? 'Saving...' : 'Save'}
@@ -117,8 +139,29 @@ function MovieCard({ movie, onUpdate, onDelete }) {
     );
   }
 
+  const showPoster = Boolean(movie.posterUrl) && !imgError;
+
   return (
     <article className={`movie-card ${movie.watched ? 'is-watched' : ''}`}>
+      <div className="movie-poster-wrap">
+        {showPoster ? (
+          <img
+            src={movie.posterUrl}
+            alt={`${movie.title} poster`}
+            className="movie-poster"
+            loading="lazy"
+            onError={() => setImgError(true)}
+          />
+        ) : (
+          <div className="movie-poster-fallback" aria-label="No poster available">
+            <span className="poster-fallback-icon" aria-hidden="true">
+              🎞️
+            </span>
+            <span className="poster-fallback-title">{movie.title}</span>
+          </div>
+        )}
+      </div>
+
       <div className="movie-card-header">
         <h3 className="movie-title">{movie.title}</h3>
         <button

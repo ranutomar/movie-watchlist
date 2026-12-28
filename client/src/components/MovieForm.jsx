@@ -21,12 +21,13 @@ function MovieForm({ onAdd }) {
   const [title, setTitle] = useState('');
   const [genre, setGenre] = useState('Drama');
   const [year, setYear] = useState(String(new Date().getFullYear()));
+  const [posterUrl, setPosterUrl] = useState('');
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    const validationErrors = validateMovieFields({ title, genre, year });
+    const validationErrors = validateMovieFields({ title, genre, year, posterUrl });
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
@@ -39,9 +40,11 @@ function MovieForm({ onAdd }) {
         title: title.trim(),
         genre,
         year: Number(year),
+        posterUrl: posterUrl.trim(),
       });
       setTitle('');
       setYear(String(new Date().getFullYear()));
+      setPosterUrl('');
     } finally {
       setSubmitting(false);
     }
@@ -103,6 +106,27 @@ function MovieForm({ onAdd }) {
         {errors.year && (
           <span id="movie-year-error" className="field-error" role="alert">
             {errors.year}
+          </span>
+        )}
+      </div>
+
+      <div className="form-group form-group-poster">
+        <label htmlFor="movie-poster">Poster URL (optional)</label>
+        <input
+          id="movie-poster"
+          type="url"
+          placeholder="https://example.com/poster.jpg"
+          value={posterUrl}
+          onChange={(e) => {
+            setPosterUrl(e.target.value);
+            if (errors.posterUrl) setErrors((prev) => ({ ...prev, posterUrl: '' }));
+          }}
+          aria-invalid={Boolean(errors.posterUrl)}
+          aria-describedby={errors.posterUrl ? 'movie-poster-error' : undefined}
+        />
+        {errors.posterUrl && (
+          <span id="movie-poster-error" className="field-error" role="alert">
+            {errors.posterUrl}
           </span>
         )}
       </div>

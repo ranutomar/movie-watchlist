@@ -4,7 +4,7 @@ export const MAX_YEAR = new Date().getFullYear() + 5;
 /**
  * Validate movie form fields and return a map of field -> error message.
  */
-export function validateMovieFields({ title, genre, year }) {
+export function validateMovieFields({ title, genre, year, posterUrl }) {
   const errors = {};
   const trimmedTitle = (title || '').trim();
 
@@ -23,6 +23,11 @@ export function validateMovieFields({ title, genre, year }) {
     errors.year = 'Please enter a release year.';
   } else if (!Number.isInteger(numericYear) || numericYear < MIN_YEAR || numericYear > MAX_YEAR) {
     errors.year = `Year must be between ${MIN_YEAR} and ${MAX_YEAR}.`;
+  }
+
+  const trimmedPoster = (posterUrl || '').trim();
+  if (trimmedPoster && !/^https?:\/\/.+/i.test(trimmedPoster)) {
+    errors.posterUrl = 'Poster URL must start with http:// or https://.';
   }
 
   return errors;
