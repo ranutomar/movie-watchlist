@@ -217,7 +217,7 @@ function App() {
   }
 
   return (
-    <div className="page-shell">
+    <div className={`page-shell ${!user && !authChecking ? 'theme-auth' : 'theme-watchlist'}`}>
       {!user && !authChecking ? (
         <>
           <HeroBanner
@@ -247,19 +247,29 @@ function App() {
           </main>
         </>
       ) : (
-        <>
-          {user && (
-            <HeroBanner
-              imageSrc="/euphoria-s1.jpg"
-              imageAlt="Euphoria Season 1"
-              imagePosition="center 18%"
-              caption="Euphoria · Season 1 (2019)"
-              headlineLines={['Your Watchlist']}
-              navActions={
-                <>
+        <div className="app-container">
+          <header className={`app-header ${user ? 'app-header-banner' : ''}`}>
+            {user && (
+              <>
+                <img
+                  src="/euphoria-s1.jpg"
+                  alt="Euphoria Season 1"
+                  className="euphoria-banner-img"
+                />
+                <div className="euphoria-banner-fade" aria-hidden="true" />
+                <span className="backdrop-credit">Euphoria · Season 1 (2019)</span>
+              </>
+            )}
+
+            <div className="header-inner">
+              <div className="header-brand">
+                <h1>Movie Watchlist</h1>
+              </div>
+              {user && (
+                <div className="header-actions">
                   <button
                     type="button"
-                    className="btn btn-gradient btn-pill btn-sm"
+                    className="btn btn-gradient btn-pill"
                     onClick={handleSurpriseMe}
                     disabled={surpriseLoading}
                   >
@@ -267,18 +277,18 @@ function App() {
                   </button>
                   <button
                     type="button"
-                    className="hero-nav-link"
+                    className="btn btn-ghost btn-pill btn-sm"
                     onClick={handleLogout}
                     title={`Signed in as ${user.name || user.email}`}
                   >
                     Log out
                   </button>
-                </>
-              }
-            />
-          )}
+                </div>
+              )}
+            </div>
+          </header>
 
-          <main className="app-container">
+          <main>
             {authChecking ? (
               <div className="loading-state" role="status" aria-live="polite">
                 <span className="spinner" aria-hidden="true" />
@@ -339,7 +349,7 @@ function App() {
               </>
             )}
           </main>
-        </>
+        </div>
       )}
 
       <SurpriseOverlay
