@@ -5,7 +5,7 @@ import { MAX_YEAR, MIN_YEAR, validateMovieFields } from '../utils/validateMovie.
 /**
  * Card component displaying a single movie's poster, details, and actions.
  */
-function MovieCard({ movie, onUpdate, onDelete }) {
+function MovieCard({ movie, index = 0, onUpdate, onDelete }) {
   const [isEditing, setIsEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [imgError, setImgError] = useState(false);
@@ -139,12 +139,12 @@ function MovieCard({ movie, onUpdate, onDelete }) {
           />
           {editErrors.notes && <span className="field-error">{editErrors.notes}</span>}
           <div className="edit-actions">
-            <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
+            <button type="submit" className="btn btn-gradient btn-pill btn-sm" disabled={saving}>
               {saving ? 'Saving...' : 'Save'}
             </button>
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
+              className="btn btn-outline-purple btn-pill btn-sm"
               onClick={() => setIsEditing(false)}
               disabled={saving}
             >
@@ -157,6 +157,7 @@ function MovieCard({ movie, onUpdate, onDelete }) {
   }
 
   const showPoster = Boolean(movie.posterUrl) && !imgError;
+  const gradientClass = `poster-gradient-${index % 3}`;
 
   return (
     <article className={`movie-card ${movie.watched ? 'is-watched' : ''}`}>
@@ -170,17 +171,9 @@ function MovieCard({ movie, onUpdate, onDelete }) {
             onError={() => setImgError(true)}
           />
         ) : (
-          <div className="movie-poster-fallback" aria-label="No poster available">
-            <span className="poster-fallback-icon" aria-hidden="true">
-              🎞️
-            </span>
-            <span className="poster-fallback-title">{movie.title}</span>
-          </div>
+          <div className={`movie-poster-fallback ${gradientClass}`} aria-hidden="true" />
         )}
-      </div>
 
-      <div className="movie-card-header">
-        <h3 className="movie-title">{movie.title}</h3>
         <button
           type="button"
           className={`badge-btn ${movie.watched ? 'badge-watched' : 'badge-unwatched'}`}
@@ -189,66 +182,77 @@ function MovieCard({ movie, onUpdate, onDelete }) {
           aria-label={`Mark ${movie.title} as ${movie.watched ? 'unwatched' : 'watched'}`}
           title={movie.watched ? 'Mark as unwatched' : 'Mark as watched'}
         >
-          {movie.watched ? '✓ Watched' : 'To Watch'}
+          {movie.watched ? 'Watched' : 'To watch'}
         </button>
       </div>
 
-      <div className="movie-meta">
-        <span className="genre-tag">{movie.genre}</span>
-        <span className="year-tag">{movie.year}</span>
-      </div>
+      <div className="movie-card-body">
+        <h3 className="movie-title">{movie.title}</h3>
 
-      <div className="movie-rating" role="group" aria-label={`Rate ${movie.title}`}>
-        {[1, 2, 3, 4, 5].map((star) => (
-          <button
-            key={star}
-            type="button"
-            className={`star-btn ${movie.rating >= star ? 'is-filled' : ''}`}
-            onClick={() => handleRate(star)}
-            aria-pressed={movie.rating === star}
-            aria-label={movie.rating === star ? `Clear rating for ${movie.title}` : `Rate ${movie.title} ${star} out of 5`}
-            title={movie.rating === star ? 'Clear rating' : `Rate ${star} out of 5`}
-          >
-            ★
-          </button>
-        ))}
-        <span className="rating-label">
-          {movie.rating ? `${movie.rating}/5` : 'Unrated'}
-        </span>
-      </div>
+        <p className="movie-meta">
+          {movie.genre} · {movie.year}
+        </p>
 
-      {movie.notes && <p className="movie-notes">{movie.notes}</p>}
+        <div className="movie-rating" role="group" aria-label={`Rate ${movie.title}`}>
+          {[1, 2, 3, 4, 5].map((star) => {
+            const filled = (movie.rating || 0) >= star;
+            return (
+              <button
+                key={star}
+                type="button"
+                className={`star-btn ${filled ? 'is-filled' : ''}`}
+                onClick={() => handleRate(star)}
+                aria-pressed={movie.rating === star}
+                aria-label={
+                  movie.rating === star
+                    ? `Clear rating for ${movie.title}`
+                    : `Rate ${movie.title} ${star} out of 5`
+                }
+                title={movie.rating === star ? 'Clear rating' : `Rate ${star} out of 5`}
+              >
+                {filled ? '★' : '☆'}
+              </button>
+            );
+          })}
+        </div>
 
-      <div className="movie-actions">
-        <button type="button" className="btn btn-secondary btn-sm" onClick={startEditing}>
-          Edit
-        </button>
-        {confirmDelete ? (
-          <div className="confirm-delete-group">
-            <button
-              type="button"
-              className="btn btn-danger btn-sm"
-              onClick={() => onDelete(movie._id)}
-            >
-              Confirm
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => setConfirmDelete(false)}
-            >
-              Cancel
-            </button>
-          </div>
-        ) : (
+        {movie.notes && <p className="movie-notes">{movie.notes}</p>}
+
+        <div className="movie-actions">
           <button
             type="button"
-            className="btn btn-danger-outline btn-sm"
-            onClick={() => setConfirmDelete(true)}
+            className="btn btn-outline-blue btn-pill btn-sm"
+            onClick={startEditing}
           >
-            Delete
+            Edit
           </button>
-        )}
+          {confirmDelete ? (
+            <div className="confirm-delete-group">
+              <button
+                type="button"
+                className="btn btn-danger btn-pill btn-sm"
+                onClick={() => onDelete(movie._id)}
+              >
+                Confirm
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline-purple btn-pill btn-sm"
+                onClick={() => setConfirmDelete(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-outline-purple btn-pill btn-sm"
+              onClick={() => setConfirmDelete(true)}
+            >
+              Delete
+            </button>
+          )}
+        </div>
       </div>
     </article>
   );

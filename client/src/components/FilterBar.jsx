@@ -14,15 +14,13 @@ function FilterBar({
   onSortChange,
   onClear,
   hasActiveFilters,
-  onSurprise,
-  surpriseLoading,
 }) {
   return (
     <section className="filter-bar" aria-label="Search and filters">
       <div className="filter-search">
         <input
           type="search"
-          placeholder="Search movies by title..."
+          placeholder="Search movies..."
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           aria-label="Search movies by title"
@@ -35,7 +33,7 @@ function FilterBar({
           onChange={(e) => onGenreChange(e.target.value)}
           aria-label="Filter by genre"
         >
-          <option value="All">All Genres</option>
+          <option value="All">All genres</option>
           {GENRES.map((g) => (
             <option key={g} value={g}>
               {g}
@@ -48,8 +46,8 @@ function FilterBar({
           onChange={(e) => onWatchedChange(e.target.value)}
           aria-label="Filter by watched status"
         >
-          <option value="all">All Status</option>
-          <option value="false">To Watch</option>
+          <option value="all">All status</option>
+          <option value="false">To watch</option>
           <option value="true">Watched</option>
         </select>
 
@@ -58,30 +56,21 @@ function FilterBar({
           onChange={(e) => onSortChange(e.target.value)}
           aria-label="Sort movies"
         >
-          <option value="newest">Newest Added</option>
-          <option value="rating">Highest Rated</option>
+          <option value="newest">Newest added</option>
+          <option value="rating">Highest rated</option>
           <option value="title">Title (A–Z)</option>
-          <option value="year">Release Year</option>
+          <option value="year">Release year</option>
         </select>
 
         {hasActiveFilters && (
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn btn-outline-purple btn-pill btn-sm"
             onClick={onClear}
           >
             Clear
           </button>
         )}
-
-        <button
-          type="button"
-          className="btn btn-surprise btn-sm"
-          onClick={onSurprise}
-          disabled={surpriseLoading}
-        >
-          {surpriseLoading ? 'Picking...' : '✨ Surprise me'}
-        </button>
       </div>
     </section>
   );

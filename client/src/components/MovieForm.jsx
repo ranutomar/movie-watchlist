@@ -60,7 +60,7 @@ function MovieForm({ onAdd }) {
         <input
           id="movie-title"
           type="text"
-          placeholder="e.g. Inception"
+          placeholder="Movie title"
           value={title}
           onChange={(e) => {
             setTitle(e.target.value);
@@ -118,7 +118,7 @@ function MovieForm({ onAdd }) {
         <input
           id="movie-poster"
           type="url"
-          placeholder="https://example.com/poster.jpg"
+          placeholder="https://"
           value={posterUrl}
           onChange={(e) => {
             setPosterUrl(e.target.value);
@@ -156,8 +156,8 @@ function MovieForm({ onAdd }) {
         )}
       </div>
 
-      <button type="submit" className="btn btn-primary" disabled={submitting}>
-        {submitting ? 'Adding...' : 'Add Movie'}
+      <button type="submit" className="btn btn-gradient btn-pill btn-block" disabled={submitting}>
+        {submitting ? 'Adding...' : 'Add movie'}
       </button>
     </form>
   );

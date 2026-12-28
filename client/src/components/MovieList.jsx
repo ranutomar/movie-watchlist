@@ -20,8 +20,8 @@ function MovieList({ movies, onUpdate, onDelete, hasActiveFilters, onClearFilter
           </>
         ) : (
           <>
-            <h2>Your watchlist is empty</h2>
-            <p>Add your first movie above to start tracking and rating!</p>
+            <h2>No movies yet</h2>
+            <p>Add your first movie on the left to start tracking and rating.</p>
           </>
         )}
       </div>
@@ -30,10 +30,11 @@ function MovieList({ movies, onUpdate, onDelete, hasActiveFilters, onClearFilter
 
   return (
     <section className="movie-grid" aria-label="Movie watchlist">
-      {movies.map((movie) => (
+      {movies.map((movie, index) => (
         <MovieCard
           key={movie._id}
           movie={movie}
+          index={index}
           onUpdate={onUpdate}
           onDelete={onDelete}
         />

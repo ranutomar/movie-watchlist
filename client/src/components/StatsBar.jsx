@@ -12,21 +12,21 @@ function StatsBar({ movies }) {
 
   return (
     <section className="stats-bar" aria-label="Watchlist summary">
-      <div className="stat-item">
+      <div className="stat-item stat-movies">
         <span className="stat-value">{total}</span>
         <span className="stat-label">{total === 1 ? 'Movie' : 'Movies'}</span>
       </div>
-      <div className="stat-item">
+      <div className="stat-item stat-watched">
         <span className="stat-value">{watchedCount}</span>
         <span className="stat-label">Watched</span>
       </div>
-      <div className="stat-item">
+      <div className="stat-item stat-towatch">
         <span className="stat-value">{total - watchedCount}</span>
-        <span className="stat-label">To Watch</span>
+        <span className="stat-label">To watch</span>
       </div>
-      <div className="stat-item">
+      <div className="stat-item stat-rating">
         <span className="stat-value">{avgRating}</span>
-        <span className="stat-label">Avg Rating</span>
+        <span className="stat-label">Average rating</span>
       </div>
     </section>
   );

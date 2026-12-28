@@ -166,13 +166,26 @@ function App() {
   return (
     <div className="app-container">
       <header className="app-header">
-        <h1>Movie Watchlist</h1>
-        <p className="subtitle">Track what you want to watch and rate your favorites.</p>
+        <div className="header-brand">
+          <h1>Movie Watchlist</h1>
+        </div>
         {user && (
-          <div className="user-bar">
-            <span className="user-greeting">Signed in as {user.name || user.email}</span>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout}>
-              Log Out
+          <div className="header-actions">
+            <button
+              type="button"
+              className="btn btn-gradient btn-pill"
+              onClick={handleSurpriseMe}
+              disabled={surpriseLoading}
+            >
+              {surpriseLoading ? 'Picking...' : 'Surprise me'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-pill btn-sm"
+              onClick={handleLogout}
+              title={`Signed in as ${user.name || user.email}`}
+            >
+              Log out
             </button>
           </div>
         )}
@@ -189,75 +202,84 @@ function App() {
         ) : (
           <>
             <StatsBar movies={movies} />
-            <MovieForm onAdd={handleAddMovie} />
 
-            <FilterBar
-              search={search}
-              onSearchChange={setSearch}
-              genre={genre}
-              onGenreChange={setGenre}
-              watched={watched}
-              onWatchedChange={setWatched}
-              sort={sort}
-              onSortChange={setSort}
-              onClear={handleClearFilters}
-              hasActiveFilters={hasActiveFilters}
-              onSurprise={handleSurpriseMe}
-              surpriseLoading={surpriseLoading}
-            />
+            <div className="workspace-grid">
+              <aside className="workspace-sidebar">
+                <MovieForm onAdd={handleAddMovie} />
+              </aside>
 
-            {surpriseMovie && (
-              <section className="surprise-spotlight" aria-label="Random unwatched movie pick">
-                <div className="surprise-content">
-                  <span className="surprise-kicker">✨ Tonight&apos;s Pick</span>
-                  <h2>{surpriseMovie.title}</h2>
-                  <p>
-                    {surpriseMovie.genre} · {surpriseMovie.year}
-                  </p>
-                </div>
-                <div className="surprise-actions">
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={handleSurpriseMe}
-                    disabled={surpriseLoading}
-                  >
-                    Pick Another
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => setSurpriseMovie(null)}
-                  >
-                    Dismiss
-                  </button>
-                </div>
+              <section className="workspace-main" aria-label="Movies list and search">
+                <FilterBar
+                  search={search}
+                  onSearchChange={setSearch}
+                  genre={genre}
+                  onGenreChange={setGenre}
+                  watched={watched}
+                  onWatchedChange={setWatched}
+                  sort={sort}
+                  onSortChange={setSort}
+                  onClear={handleClearFilters}
+                  hasActiveFilters={hasActiveFilters}
+                />
+
+                {surpriseMovie && (
+                  <section className="surprise-spotlight" aria-label="Random unwatched movie pick">
+                    <div className="surprise-content">
+                      <span className="surprise-kicker">Tonight&apos;s Pick</span>
+                      <h2>{surpriseMovie.title}</h2>
+                      <p>
+                        {surpriseMovie.genre} · {surpriseMovie.year}
+                      </p>
+                    </div>
+                    <div className="surprise-actions">
+                      <button
+                        type="button"
+                        className="btn btn-gradient btn-pill btn-sm"
+                        onClick={handleSurpriseMe}
+                        disabled={surpriseLoading}
+                      >
+                        Pick another
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline-purple btn-pill btn-sm"
+                        onClick={() => setSurpriseMovie(null)}
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  </section>
+                )}
+
+                {error && (
+                  <div className="error-banner" role="alert">
+                    <span>{error}</span>
+                    <button
+                      type="button"
+                      className="btn btn-outline-purple btn-pill btn-sm"
+                      onClick={loadMovies}
+                    >
+                      Retry
+                    </button>
+                  </div>
+                )}
+
+                {loading ? (
+                  <div className="loading-state" role="status" aria-live="polite">
+                    <span className="spinner" aria-hidden="true" />
+                    <span>Loading your watchlist...</span>
+                  </div>
+                ) : (
+                  <MovieList
+                    movies={movies}
+                    onUpdate={handleUpdateMovie}
+                    onDelete={handleDeleteMovie}
+                    hasActiveFilters={hasActiveFilters}
+                    onClearFilters={handleClearFilters}
+                  />
+                )}
               </section>
-            )}
-
-            {error && (
-              <div className="error-banner" role="alert">
-                <span>{error}</span>
-                <button type="button" className="btn btn-secondary btn-sm" onClick={loadMovies}>
-                  Retry
-                </button>
-              </div>
-            )}
-
-            {loading ? (
-              <div className="loading-state" role="status" aria-live="polite">
-                <span className="spinner" aria-hidden="true" />
-                <span>Loading your watchlist...</span>
-              </div>
-            ) : (
-              <MovieList
-                movies={movies}
-                onUpdate={handleUpdateMovie}
-                onDelete={handleDeleteMovie}
-                hasActiveFilters={hasActiveFilters}
-                onClearFilters={handleClearFilters}
-              />
-            )}
+            </div>
           </>
         )}
       </main>
