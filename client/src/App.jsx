@@ -8,6 +8,10 @@ import MovieForm from './components/MovieForm.jsx';
 import MovieList from './components/MovieList.jsx';
 import StatsBar from './components/StatsBar.jsx';
 import SurpriseOverlay from './components/SurpriseOverlay.jsx';
+import duneBackdrop from './assets/dune-background.jpg';
+
+const EUPHORIA_BACKDROP_URL =
+  'https://image.tmdb.org/t/p/w1280/mez2Z3WqlPKNXpi7mWoiiE5guE9.jpg';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -216,95 +220,131 @@ function App() {
 
   return (
     <div className="app-container">
-      <header className="app-header">
-        <div className="header-brand">
-          <h1>Movie Watchlist</h1>
-        </div>
-        {user && (
-          <div className="header-actions">
-            <button
-              type="button"
-              className="btn btn-gradient btn-pill"
-              onClick={handleSurpriseMe}
-              disabled={surpriseLoading}
-            >
-              {surpriseLoading ? 'Picking...' : 'Surprise me'}
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-pill btn-sm"
-              onClick={handleLogout}
-              title={`Signed in as ${user.name || user.email}`}
-            >
-              Log out
-            </button>
-          </div>
-        )}
-      </header>
-
-      <main>
-        {authChecking ? (
-          <div className="loading-state" role="status" aria-live="polite">
-            <span className="spinner" aria-hidden="true" />
-            <span>Checking your session...</span>
-          </div>
-        ) : !user ? (
-          <AuthForm onSuccess={handleAuthSuccess} />
-        ) : (
-          <>
-            <StatsBar movies={movies} />
-
-            <div className="workspace-grid">
-              <aside className="workspace-sidebar">
-                <MovieForm onAdd={handleAddMovie} />
-              </aside>
-
-              <section className="workspace-main" aria-label="Movies list and search">
-                <FilterBar
-                  search={search}
-                  onSearchChange={setSearch}
-                  genre={genre}
-                  onGenreChange={setGenre}
-                  watched={watched}
-                  onWatchedChange={setWatched}
-                  sort={sort}
-                  onSortChange={setSort}
-                  onClear={handleClearFilters}
-                  hasActiveFilters={hasActiveFilters}
-                />
-
-                {error && (
-                  <div className="error-banner" role="alert">
-                    <span>{error}</span>
-                    <button
-                      type="button"
-                      className="btn btn-outline-purple btn-pill btn-sm"
-                      onClick={loadMovies}
-                    >
-                      Retry
-                    </button>
-                  </div>
-                )}
-
-                {loading ? (
-                  <div className="loading-state" role="status" aria-live="polite">
-                    <span className="spinner" aria-hidden="true" />
-                    <span>Loading your watchlist...</span>
-                  </div>
-                ) : (
-                  <MovieList
-                    movies={movies}
-                    onUpdate={handleUpdateMovie}
-                    onDelete={handleDeleteMovie}
-                    hasActiveFilters={hasActiveFilters}
-                    onClearFilters={handleClearFilters}
-                  />
-                )}
-              </section>
+      {!user && !authChecking ? (
+        <div className="auth-page">
+          <header className="auth-hero">
+            <img
+              src={duneBackdrop}
+              alt="Dune: Part Three"
+              className="hero-backdrop-img"
+            />
+            <div className="hero-backdrop-fade" aria-hidden="true" />
+            <span className="backdrop-credit">Dune: Part Three (2026)</span>
+            <div className="auth-hero-copy">
+              <span className="auth-hero-kicker">Movie Watchlist</span>
+              <h1>Track what you&apos;ve watched. Save what&apos;s next.</h1>
             </div>
-          </>
-        )}
-      </main>
+          </header>
+
+          <main className="auth-main">
+            <AuthForm onSuccess={handleAuthSuccess} />
+          </main>
+        </div>
+      ) : (
+        <>
+          <header className={`app-header ${user ? 'app-header-banner' : ''}`}>
+            {user && (
+              <>
+                <img
+                  src={EUPHORIA_BACKDROP_URL}
+                  alt="Euphoria Season 1"
+                  className="hero-backdrop-img"
+                />
+                <div className="hero-backdrop-fade" aria-hidden="true" />
+                <span className="backdrop-credit">Euphoria · Season 1 (2019)</span>
+              </>
+            )}
+
+            <div className="header-inner">
+              <div className="header-brand">
+                <h1>Movie Watchlist</h1>
+              </div>
+              {user && (
+                <div className="header-actions">
+                  <button
+                    type="button"
+                    className="btn btn-gradient btn-pill"
+                    onClick={handleSurpriseMe}
+                    disabled={surpriseLoading}
+                  >
+                    {surpriseLoading ? 'Picking...' : 'Surprise me'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-pill btn-sm"
+                    onClick={handleLogout}
+                    title={`Signed in as ${user.name || user.email}`}
+                  >
+                    Log out
+                  </button>
+                </div>
+              )}
+            </div>
+          </header>
+
+          <main>
+            {authChecking ? (
+              <div className="loading-state" role="status" aria-live="polite">
+                <span className="spinner" aria-hidden="true" />
+                <span>Checking your session...</span>
+              </div>
+            ) : (
+              <>
+                <StatsBar movies={movies} />
+
+                <div className="workspace-grid">
+                  <aside className="workspace-sidebar">
+                    <MovieForm onAdd={handleAddMovie} />
+                  </aside>
+
+                  <section className="workspace-main" aria-label="Movies list and search">
+                    <FilterBar
+                      search={search}
+                      onSearchChange={setSearch}
+                      genre={genre}
+                      onGenreChange={setGenre}
+                      watched={watched}
+                      onWatchedChange={setWatched}
+                      sort={sort}
+                      onSortChange={setSort}
+                      onClear={handleClearFilters}
+                      hasActiveFilters={hasActiveFilters}
+                    />
+
+                    {error && (
+                      <div className="error-banner" role="alert">
+                        <span>{error}</span>
+                        <button
+                          type="button"
+                          className="btn btn-outline-purple btn-pill btn-sm"
+                          onClick={loadMovies}
+                        >
+                          Retry
+                        </button>
+                      </div>
+                    )}
+
+                    {loading ? (
+                      <div className="loading-state" role="status" aria-live="polite">
+                        <span className="spinner" aria-hidden="true" />
+                        <span>Loading your watchlist...</span>
+                      </div>
+                    ) : (
+                      <MovieList
+                        movies={movies}
+                        onUpdate={handleUpdateMovie}
+                        onDelete={handleDeleteMovie}
+                        hasActiveFilters={hasActiveFilters}
+                        onClearFilters={handleClearFilters}
+                      />
+                    )}
+                  </section>
+                </div>
+              </>
+            )}
+          </main>
+        </>
+      )}
 
       <SurpriseOverlay
         burstKey={glitterBurstKey}
