@@ -1,22 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { fetchCurrentUser } from './api/auth.js';
+import { clearStoredToken, getStoredToken, setStoredToken } from './api/client.js';
 import { createMovie, deleteMovie, fetchMovies, updateMovie } from './api/movies.js';
+import AuthForm from './components/AuthForm.jsx';
 import FilterBar from './components/FilterBar.jsx';
 import MovieForm from './components/MovieForm.jsx';
 import MovieList from './components/MovieList.jsx';
 import StatsBar from './components/StatsBar.jsx';
 
 function App() {
+  const [user, setUser] = useState(null);
+  const [authChecking, setAuthChecking] = useState(true);
+
   const [movies, setMovies] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
   const toastTimerRef = useRef(null);
-
-  function showToast(message) {
-    setToast(message);
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToast(''), 2800);
-  }
 
   const [search, setSearch] = useState('');
   const [genre, setGenre] = useState('All');
@@ -26,25 +26,70 @@ function App() {
   const hasActiveFilters =
     search.trim() !== '' || genre !== 'All' || watched !== 'all' || sort !== 'newest';
 
+  function showToast(message) {
+    setToast(message);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(''), 2800);
+  }
+
+  const handleLogout = useCallback(() => {
+    clearStoredToken();
+    setUser(null);
+    setMovies([]);
+    setError('');
+    showToast('Logged out');
+  }, []);
+
+  useEffect(() => {
+    async function restoreSession() {
+      if (!getStoredToken()) {
+        setAuthChecking(false);
+        return;
+      }
+      try {
+        const data = await fetchCurrentUser();
+        setUser(data.user);
+      } catch {
+        clearStoredToken();
+      } finally {
+        setAuthChecking(false);
+      }
+    }
+    restoreSession();
+  }, []);
+
   const loadMovies = useCallback(async () => {
+    if (!user) return;
     setLoading(true);
     setError('');
     try {
       const data = await fetchMovies({ q: search, genre, watched, sort });
       setMovies(data);
     } catch (err) {
+      if (err.status === 401) {
+        handleLogout();
+        return;
+      }
       setError(err.message || 'Failed to load movies.');
     } finally {
       setLoading(false);
     }
-  }, [search, genre, watched, sort]);
+  }, [user, search, genre, watched, sort, handleLogout]);
 
   useEffect(() => {
+    if (!user) return;
     const timer = setTimeout(() => {
       loadMovies();
     }, 200);
     return () => clearTimeout(timer);
-  }, [loadMovies]);
+  }, [user, loadMovies]);
+
+  function handleAuthSuccess({ token, user: loggedInUser }) {
+    setStoredToken(token);
+    setUser(loggedInUser);
+    setError('');
+    showToast(`Welcome, ${loggedInUser.name}!`);
+  }
 
   function handleClearFilters() {
     setSearch('');
@@ -60,6 +105,10 @@ function App() {
       setMovies((prev) => [created, ...prev]);
       showToast(`Added "${created.title}" to your watchlist`);
     } catch (err) {
+      if (err.status === 401) {
+        handleLogout();
+        return;
+      }
       setError(err.message || 'Failed to add movie.');
       throw err;
     }
@@ -72,6 +121,10 @@ function App() {
       setMovies((prev) => prev.map((m) => (m._id === id ? updated : m)));
       showToast(`Updated "${updated.title}"`);
     } catch (err) {
+      if (err.status === 401) {
+        handleLogout();
+        return;
+      }
       setError(err.message || 'Failed to update movie.');
     }
   }
@@ -83,6 +136,10 @@ function App() {
       setMovies((prev) => prev.filter((m) => m._id !== id));
       showToast('Removed movie from watchlist');
     } catch (err) {
+      if (err.status === 401) {
+        handleLogout();
+        return;
+      }
       setError(err.message || 'Failed to delete movie.');
     }
   }
@@ -92,47 +149,66 @@ function App() {
       <header className="app-header">
         <h1>Movie Watchlist</h1>
         <p className="subtitle">Track what you want to watch and rate your favorites.</p>
-      </header>
-
-      <main>
-        <StatsBar movies={movies} />
-        <MovieForm onAdd={handleAddMovie} />
-
-        <FilterBar
-          search={search}
-          onSearchChange={setSearch}
-          genre={genre}
-          onGenreChange={setGenre}
-          watched={watched}
-          onWatchedChange={setWatched}
-          sort={sort}
-          onSortChange={setSort}
-          onClear={handleClearFilters}
-          hasActiveFilters={hasActiveFilters}
-        />
-
-        {error && (
-          <div className="error-banner" role="alert">
-            <span>{error}</span>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={loadMovies}>
-              Retry
+        {user && (
+          <div className="user-bar">
+            <span className="user-greeting">Signed in as {user.name || user.email}</span>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout}>
+              Log Out
             </button>
           </div>
         )}
+      </header>
 
-        {loading ? (
+      <main>
+        {authChecking ? (
           <div className="loading-state" role="status" aria-live="polite">
             <span className="spinner" aria-hidden="true" />
-            <span>Loading your watchlist...</span>
+            <span>Checking your session...</span>
           </div>
+        ) : !user ? (
+          <AuthForm onSuccess={handleAuthSuccess} />
         ) : (
-          <MovieList
-            movies={movies}
-            onUpdate={handleUpdateMovie}
-            onDelete={handleDeleteMovie}
-            hasActiveFilters={hasActiveFilters}
-            onClearFilters={handleClearFilters}
-          />
+          <>
+            <StatsBar movies={movies} />
+            <MovieForm onAdd={handleAddMovie} />
+
+            <FilterBar
+              search={search}
+              onSearchChange={setSearch}
+              genre={genre}
+              onGenreChange={setGenre}
+              watched={watched}
+              onWatchedChange={setWatched}
+              sort={sort}
+              onSortChange={setSort}
+              onClear={handleClearFilters}
+              hasActiveFilters={hasActiveFilters}
+            />
+
+            {error && (
+              <div className="error-banner" role="alert">
+                <span>{error}</span>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={loadMovies}>
+                  Retry
+                </button>
+              </div>
+            )}
+
+            {loading ? (
+              <div className="loading-state" role="status" aria-live="polite">
+                <span className="spinner" aria-hidden="true" />
+                <span>Loading your watchlist...</span>
+              </div>
+            ) : (
+              <MovieList
+                movies={movies}
+                onUpdate={handleUpdateMovie}
+                onDelete={handleDeleteMovie}
+                hasActiveFilters={hasActiveFilters}
+                onClearFilters={handleClearFilters}
+              />
+            )}
+          </>
         )}
       </main>
 
