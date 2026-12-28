@@ -7,6 +7,7 @@ import FilterBar from './components/FilterBar.jsx';
 import MovieForm from './components/MovieForm.jsx';
 import MovieList from './components/MovieList.jsx';
 import StatsBar from './components/StatsBar.jsx';
+import SurpriseOverlay from './components/SurpriseOverlay.jsx';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -18,7 +19,11 @@ function App() {
   const [toast, setToast] = useState('');
   const [surpriseMovie, setSurpriseMovie] = useState(null);
   const [surpriseLoading, setSurpriseLoading] = useState(false);
+  const [glitterBurstKey, setGlitterBurstKey] = useState(0);
+  const [showSurpriseModal, setShowSurpriseModal] = useState(false);
   const toastTimerRef = useRef(null);
+  const surpriseTimerRef = useRef(null);
+  const surpriseRunIdRef = useRef(0);
 
   const [search, setSearch] = useState('');
   const [genre, setGenre] = useState('All');
@@ -93,20 +98,66 @@ function App() {
     showToast(`Welcome, ${loggedInUser.name}!`);
   }
 
+  const handleCloseSurprise = useCallback(() => {
+    surpriseRunIdRef.current += 1;
+    if (surpriseTimerRef.current) {
+      clearTimeout(surpriseTimerRef.current);
+      surpriseTimerRef.current = null;
+    }
+    setGlitterBurstKey(0);
+    setShowSurpriseModal(false);
+    setSurpriseMovie(null);
+  }, []);
+
   async function handleSurpriseMe() {
+    if (surpriseLoading) return;
+
+    const runId = ++surpriseRunIdRef.current;
+    if (surpriseTimerRef.current) {
+      clearTimeout(surpriseTimerRef.current);
+      surpriseTimerRef.current = null;
+    }
+
     setSurpriseLoading(true);
+    setShowSurpriseModal(false);
+    setGlitterBurstKey(0);
+
     try {
       const picked = await fetchSurpriseMovie();
+      if (runId !== surpriseRunIdRef.current) return;
+
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
       setSurpriseMovie(picked);
+
+      if (prefersReducedMotion) {
+        setShowSurpriseModal(true);
+        return;
+      }
+
+      setGlitterBurstKey((prev) => prev + 1);
+      surpriseTimerRef.current = setTimeout(() => {
+        if (runId !== surpriseRunIdRef.current) return;
+        setGlitterBurstKey(0);
+        setShowSurpriseModal(true);
+        surpriseTimerRef.current = null;
+      }, 1500);
     } catch (err) {
+      if (runId !== surpriseRunIdRef.current) return;
       if (err.status === 401) {
         handleLogout();
         return;
       }
       setSurpriseMovie(null);
-      showToast(err.message || 'No unwatched movies available!');
+      setShowSurpriseModal(false);
+      setGlitterBurstKey(0);
+      showToast(err.message || 'No unwatched movies available to pick from!');
     } finally {
-      setSurpriseLoading(false);
+      if (runId === surpriseRunIdRef.current) {
+        setSurpriseLoading(false);
+      }
     }
   }
 
@@ -222,35 +273,6 @@ function App() {
                   hasActiveFilters={hasActiveFilters}
                 />
 
-                {surpriseMovie && (
-                  <section className="surprise-spotlight" aria-label="Random unwatched movie pick">
-                    <div className="surprise-content">
-                      <span className="surprise-kicker">Tonight&apos;s Pick</span>
-                      <h2>{surpriseMovie.title}</h2>
-                      <p>
-                        {surpriseMovie.genre} · {surpriseMovie.year}
-                      </p>
-                    </div>
-                    <div className="surprise-actions">
-                      <button
-                        type="button"
-                        className="btn btn-gradient btn-pill btn-sm"
-                        onClick={handleSurpriseMe}
-                        disabled={surpriseLoading}
-                      >
-                        Pick another
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-outline-purple btn-pill btn-sm"
-                        onClick={() => setSurpriseMovie(null)}
-                      >
-                        Dismiss
-                      </button>
-                    </div>
-                  </section>
-                )}
-
                 {error && (
                   <div className="error-banner" role="alert">
                     <span>{error}</span>
@@ -283,6 +305,15 @@ function App() {
           </>
         )}
       </main>
+
+      <SurpriseOverlay
+        burstKey={glitterBurstKey}
+        movie={surpriseMovie}
+        showModal={showSurpriseModal}
+        loading={surpriseLoading}
+        onTryAnother={handleSurpriseMe}
+        onClose={handleCloseSurprise}
+      />
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">
