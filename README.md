@@ -1,6 +1,6 @@
 # Movie Watchlist (MERN)
 
-A full-stack Movie Watchlist web application built with MongoDB Atlas, Express, React (Vite), and Node.js. Track movies you want to watch, mark them as watched, rate them from 1 to 5 stars, and search or filter your collection—no login required.
+A full-stack Movie Watchlist web application built with MongoDB Atlas, Express, React (Vite), and Node.js. Create an account, track movies you want to watch, mark them as watched, rate them from 1 to 5 stars, and search or filter your personal collection.
 
 ## Live Demo
 
@@ -64,6 +64,7 @@ The frontend runs at `http://localhost:5173`.
 | `PORT` | Port for the Express server | `5000` |
 | `MONGO_URI` | MongoDB Atlas connection string | `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/movie-watchlist?retryWrites=true&w=majority` |
 | `CLIENT_URL` | Allowed frontend origin(s) for CORS | `http://localhost:5173` |
+| `JWT_SECRET` | Secret key used to sign JWT tokens | `your_long_random_secret_key` |
 
 ### `client/.env`
 | Variable | Description | Example |
@@ -75,7 +76,10 @@ The frontend runs at `http://localhost:5173`.
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | `GET` | `/api/health` | Health check endpoint |
-| `GET` | `/api/movies` | List movies (supports `?q=`, `?genre=`, `?watched=`, `?sort=`) |
+| `POST` | `/api/auth/signup` | Register a new user and return JWT |
+| `POST` | `/api/auth/login` | Log in an existing user and return JWT |
+| `GET` | `/api/auth/me` | Get current authenticated user |
+| `GET` | `/api/movies` | List user's movies (supports `?q=`, `?genre=`, `?watched=`, `?sort=`) |
 | `POST` | `/api/movies` | Add a new movie (`title`, `genre`, `year`) |
-| `PATCH` | `/api/movies/:id` | Update movie fields (`title`, `genre`, `year`, `watched`, `rating`) |
-| `DELETE` | `/api/movies/:id` | Delete a movie by ID |
+| `PATCH` | `/api/movies/:id` | Update user's movie fields (`title`, `genre`, `year`, `watched`, `rating`) |
+| `DELETE` | `/api/movies/:id` | Delete user's movie by ID |
