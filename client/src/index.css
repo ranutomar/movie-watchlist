@@ -204,10 +204,12 @@ select {
 
 .movie-form input,
 .movie-form select,
+.movie-form textarea,
 .filter-bar input,
 .filter-bar select,
 .edit-form input,
-.edit-form select {
+.edit-form select,
+.edit-form textarea {
   width: 100%;
   padding: 0.62rem 0.85rem;
   border: 1px solid var(--border);
@@ -216,12 +218,22 @@ select {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.movie-form textarea,
+.edit-form textarea {
+  resize: vertical;
+  min-height: 2.6rem;
+  font-family: inherit;
+  font-size: inherit;
+}
+
 .movie-form input:focus,
 .movie-form select:focus,
+.movie-form textarea:focus,
 .filter-bar input:focus,
 .filter-bar select:focus,
 .edit-form input:focus,
-.edit-form select:focus {
+.edit-form select:focus,
+.edit-form textarea:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
@@ -613,7 +625,8 @@ select:focus-visible {
   margin-bottom: 0;
 }
 
-.form-group-poster {
+.form-group-poster,
+.form-group-notes {
   grid-column: 1 / -1;
 }
 
@@ -710,4 +723,17 @@ select:focus-visible {
 .surprise-actions {
   display: flex;
   gap: 0.5rem;
+}
+
+.movie-notes {
+  margin-bottom: 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
 }

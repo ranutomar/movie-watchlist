@@ -22,12 +22,13 @@ function MovieForm({ onAdd }) {
   const [genre, setGenre] = useState('Drama');
   const [year, setYear] = useState(String(new Date().getFullYear()));
   const [posterUrl, setPosterUrl] = useState('');
+  const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    const validationErrors = validateMovieFields({ title, genre, year, posterUrl });
+    const validationErrors = validateMovieFields({ title, genre, year, posterUrl, notes });
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
@@ -41,10 +42,12 @@ function MovieForm({ onAdd }) {
         genre,
         year: Number(year),
         posterUrl: posterUrl.trim(),
+        notes: notes.trim(),
       });
       setTitle('');
       setYear(String(new Date().getFullYear()));
       setPosterUrl('');
+      setNotes('');
     } finally {
       setSubmitting(false);
     }
@@ -127,6 +130,28 @@ function MovieForm({ onAdd }) {
         {errors.posterUrl && (
           <span id="movie-poster-error" className="field-error" role="alert">
             {errors.posterUrl}
+          </span>
+        )}
+      </div>
+
+      <div className="form-group form-group-notes">
+        <label htmlFor="movie-notes">Review Notes (optional)</label>
+        <textarea
+          id="movie-notes"
+          rows={2}
+          maxLength={1000}
+          placeholder="Quick thoughts, where to watch, or a mini review..."
+          value={notes}
+          onChange={(e) => {
+            setNotes(e.target.value);
+            if (errors.notes) setErrors((prev) => ({ ...prev, notes: '' }));
+          }}
+          aria-invalid={Boolean(errors.notes)}
+          aria-describedby={errors.notes ? 'movie-notes-error' : undefined}
+        />
+        {errors.notes && (
+          <span id="movie-notes-error" className="field-error" role="alert">
+            {errors.notes}
           </span>
         )}
       </div>

@@ -4,7 +4,7 @@ export const MAX_YEAR = new Date().getFullYear() + 5;
 /**
  * Validate movie form fields and return a map of field -> error message.
  */
-export function validateMovieFields({ title, genre, year, posterUrl }) {
+export function validateMovieFields({ title, genre, year, posterUrl, notes }) {
   const errors = {};
   const trimmedTitle = (title || '').trim();
 
@@ -28,6 +28,11 @@ export function validateMovieFields({ title, genre, year, posterUrl }) {
   const trimmedPoster = (posterUrl || '').trim();
   if (trimmedPoster && !/^https?:\/\/.+/i.test(trimmedPoster)) {
     errors.posterUrl = 'Poster URL must start with http:// or https://.';
+  }
+
+  const trimmedNotes = (notes || '').trim();
+  if (trimmedNotes.length > 1000) {
+    errors.notes = 'Review notes must be 1000 characters or fewer.';
   }
 
   return errors;

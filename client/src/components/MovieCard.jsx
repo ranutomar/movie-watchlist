@@ -14,6 +14,7 @@ function MovieCard({ movie, onUpdate, onDelete }) {
   const [editGenre, setEditGenre] = useState(movie.genre);
   const [editYear, setEditYear] = useState(String(movie.year));
   const [editPosterUrl, setEditPosterUrl] = useState(movie.posterUrl || '');
+  const [editNotes, setEditNotes] = useState(movie.notes || '');
   const [editErrors, setEditErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
@@ -35,6 +36,7 @@ function MovieCard({ movie, onUpdate, onDelete }) {
     setEditGenre(movie.genre);
     setEditYear(String(movie.year));
     setEditPosterUrl(movie.posterUrl || '');
+    setEditNotes(movie.notes || '');
     setEditErrors({});
     setIsEditing(true);
   }
@@ -46,6 +48,7 @@ function MovieCard({ movie, onUpdate, onDelete }) {
       genre: editGenre,
       year: editYear,
       posterUrl: editPosterUrl,
+      notes: editNotes,
     });
     if (Object.keys(validationErrors).length > 0) {
       setEditErrors(validationErrors);
@@ -60,6 +63,7 @@ function MovieCard({ movie, onUpdate, onDelete }) {
         genre: editGenre,
         year: Number(editYear),
         posterUrl: editPosterUrl.trim(),
+        notes: editNotes.trim(),
       });
       setIsEditing(false);
     } finally {
@@ -121,6 +125,19 @@ function MovieCard({ movie, onUpdate, onDelete }) {
             aria-invalid={Boolean(editErrors.posterUrl)}
           />
           {editErrors.posterUrl && <span className="field-error">{editErrors.posterUrl}</span>}
+          <textarea
+            rows={2}
+            maxLength={1000}
+            value={editNotes}
+            onChange={(e) => {
+              setEditNotes(e.target.value);
+              if (editErrors.notes) setEditErrors((prev) => ({ ...prev, notes: '' }));
+            }}
+            placeholder="Review notes (optional)"
+            aria-label="Edit review notes"
+            aria-invalid={Boolean(editErrors.notes)}
+          />
+          {editErrors.notes && <span className="field-error">{editErrors.notes}</span>}
           <div className="edit-actions">
             <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
               {saving ? 'Saving...' : 'Save'}
@@ -199,6 +216,8 @@ function MovieCard({ movie, onUpdate, onDelete }) {
           {movie.rating ? `${movie.rating}/5` : 'Unrated'}
         </span>
       </div>
+
+      {movie.notes && <p className="movie-notes">{movie.notes}</p>}
 
       <div className="movie-actions">
         <button type="button" className="btn btn-secondary btn-sm" onClick={startEditing}>

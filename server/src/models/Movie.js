@@ -60,6 +60,12 @@ const movieSchema = new mongoose.Schema(
         message: 'Poster URL must start with http:// or https://',
       },
     },
+    notes: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: [1000, 'Review notes cannot exceed 1000 characters'],
+    },
   },
   {
     timestamps: true,
